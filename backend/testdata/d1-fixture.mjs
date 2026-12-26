@@ -23,7 +23,7 @@ createServer(async (req, res) => {
     let result = { response: "Mock AI response" };
     if (req.url.endsWith("/@cf/cloudflare/clef-flash")) {
       if (body.model === "clef-flash" && body.images?.[0]?.startsWith("data:image/jpeg;base64,")) {
-        result = { answers: Object.fromEntries(Object.keys(body.questions).map(key => [key, 0.9])) };
+        result = { answers: Object.fromEntries(Object.keys(body.questions).map(key => [key, { type: "noul", noul: 0.9 }])) };
       } else {
         result = {};
       }

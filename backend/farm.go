@@ -368,7 +368,12 @@ func (a *app) scan(w http.ResponseWriter, r *http.Request, u user) error {
 	for key, question := range checks {
 		questions[key] = map[string]string{"type": "noul", "instructions": question}
 	}
-	var observation struct{ Answers map[string]*float64 }
+	var observation struct {
+		Answers map[string]struct {
+			Type string
+			Noul *float64
+		}
+	}
 	err = a.cf.call(ctx, "/ai/run/@cf/cloudflare/"+visionModel, map[string]any{
 		"model": visionModel, "state": "Evaluate only what is visible in this plant photo.",
 		"images": []string{"data:" + body.MIME + ";base64," + body.Image}, "questions": questions,
@@ -377,12 +382,12 @@ func (a *app) scan(w http.ResponseWriter, r *http.Request, u user) error {
 		return err
 	}
 	for key := range questions {
-		score := observation.Answers[key]
-		if score == nil || *score < 0 || *score > 1 {
+		answer := observation.Answers[key]
+		if answer.Type != "noul" || answer.Noul == nil || *answer.Noul < 0 || *answer.Noul > 1 {
 			return errors.New("Workers AI did not return valid plant observation scores")
 		}
 	}
-	if *observation.Answers["clear_plant"] < 0.65 {
+	if *observation.Answers["clear_plant"].Noul < 0.65 {
 		reply(w, 200, map[string]string{"diagnosis": "## Photo needs more detail\n\nTake a close-up in even light. Include the affected leaf and its underside, and keep the plant in focus."})
 		return nil
 	}
@@ -395,7 +400,7 @@ func (a *app) scan(w http.ResponseWriter, r *http.Request, u user) error {
 	}
 	var findings, nextSteps []string
 	for _, sign := range signs {
-		if *observation.Answers[sign.key] >= 0.8 {
+		if *observation.Answers[sign.key].Noul >= 0.8 {
 			findings = append(findings, "- "+sign.label)
 			nextSteps = append(nextSteps, "- "+sign.check)
 		}
