@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -159,13 +159,10 @@ export default function Compare() {
 
   useEffect(() => {
     if (!user) return;
-    supabase
-      .from("simulation_runs")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(50)
-      .then(({ data }) => setRuns((data as Run[]) || []));
+    api.runs(50).then(setRuns).catch(error => {
+      console.error("Could not load comparing runs", error);
+      setRuns([]);
+    });
   }, [user]);
 
   const a = runs.find((r) => r.id === runA);

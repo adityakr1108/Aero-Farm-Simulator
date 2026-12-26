@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 7905,
     strictPort: true,
+    proxy: { "/api": "http://127.0.0.1:3001" },
     hmr: {
       overlay: false,
     },

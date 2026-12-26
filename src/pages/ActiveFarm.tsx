@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { api, type FarmCrop, type FarmTask } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,45 +15,18 @@ export default function ActiveFarm() {
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
   const [selectedCrop, setSelectedCrop] = useState("lettuce");
-  const [activeCrop, setActiveCrop] = useState<any>(null);
-  const [tasks, setTasks] = useState<any[]>([]);
+  const [activeCrop, setActiveCrop] = useState<FarmCrop | null>(null);
+  const [tasks, setTasks] = useState<FarmTask[]>([]);
 
   const fetchActiveFarm = async () => {
     if (!user) return;
     try {
       setLoading(true);
-      // Get the current active crop
-      const { data: cropData, error: cropErr } = await supabase
-        .from("active_crops")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("status", "active")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      if (cropErr) {
-        console.error("Error fetching active crop:", cropErr);
-        toast.error("Failed to load active crop data.");
-        return;
-      }
-
-      setActiveCrop(cropData);
-
-      if (cropData) {
-        // Fetch tasks
-        const { data: taskData, error: taskErr } = await supabase
-          .from("crop_tasks" as any)
-          .select("*")
-          .eq("active_crop_id", cropData.id)
-          .order("day_offset", { ascending: true });
-
-        if (!taskErr && taskData) {
-          setTasks(taskData);
-        }
-      }
-    } catch (err) {
-      console.error(err);
+      const { crop, tasks } = await api.farm();
+      setActiveCrop(crop);
+      setTasks(tasks);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not load your farm.");
     } finally {
       setLoading(false);
     }
@@ -71,42 +44,7 @@ export default function ActiveFarm() {
       // 1. Call Gemini to generate the day-by-day plan
       toast.loading("AI is generating your custom daily plan...", { id: "gemini-plan" });
       
-      const { data: fnData, error: fnError } = await supabase.functions.invoke("gemini-calendar", {
-        body: { crop_key: selectedCrop }
-      });
-
-      if (fnError || !fnData?.tasks) {
-        throw new Error("Failed to generate AI plan. Please check your Supabase deployment.");
-      }
-
-      const aiTasks = fnData.tasks; // Array of { day_offset, title, description }
-
-      // 2. Create the active crop record
-      const { data: cropData, error: cropErr } = await supabase
-        .from("active_crops")
-        .insert({
-          user_id: user.id,
-          crop_key: selectedCrop,
-          status: "active"
-        })
-        .select()
-        .single();
-
-      if (cropErr) throw cropErr;
-
-      // 3. Insert the tasks
-      const startDate = new Date();
-      const taskInserts = aiTasks.map((t: any) => ({
-        active_crop_id: cropData.id,
-        user_id: user.id,
-        day_offset: t.day_offset,
-        task_date: addDays(startDate, t.day_offset).toISOString(),
-        title: t.title,
-        description: t.description || ""
-      }));
-
-      const { error: taskErr } = await supabase.from("crop_tasks" as any).insert(taskInserts);
-      if (taskErr) throw taskErr;
+      await api.plant(selectedCrop);
 
       toast.success("Farm cycle started! Your daily plan is ready.", { id: "gemini-plan" });
       await fetchActiveFarm();
@@ -124,14 +62,7 @@ export default function ActiveFarm() {
       // Optimistic update
       setTasks(prev => prev.map(t => t.id === taskId ? { ...t, is_completed: !currentStatus } : t));
       
-      const { error } = await supabase
-        .from("crop_tasks" as any)
-        .update({ is_completed: !currentStatus })
-        .eq("id", taskId);
-
-      if (error) {
-        throw error;
-      }
+      await api.completeTask(taskId, !currentStatus);
     } catch (err) {
       toast.error("Failed to update task.");
       fetchActiveFarm(); // Revert on error
@@ -141,13 +72,8 @@ export default function ActiveFarm() {
   const handleFinishCycle = async () => {
     if (!activeCrop) return;
     try {
-      const { error } = await supabase
-        .from("active_crops" as any)
-        .update({ status: "harvested" })
-        .eq("id", activeCrop.id);
-        
-      if (error) throw error;
-      
+      await api.harvest(activeCrop.id);
+
       toast.success("Crop harvested! Cycle complete.");
       setActiveCrop(null);
       setTasks([]);

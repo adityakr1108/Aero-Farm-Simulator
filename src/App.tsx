@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/hooks/useAuth";
 import AuthPage from "@/pages/Auth";
 import ResetPassword from "@/pages/ResetPassword";
 import NotFound from "@/pages/NotFound";
@@ -23,7 +23,11 @@ import MLAnalytics from "@/pages/MLAnalytics";
 const queryClient = new QueryClient();
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, error, refetch } = useAuth();
+  if (error) return <div className="grid min-h-screen place-content-center gap-4 p-8">
+    <p>Could not connect to AeroFarm. The server may need a moment to start.</p>
+    <button className="underline" onClick={() => void refetch()}>Try again</button>
+  </div>;
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
@@ -75,9 +79,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
+        <AppRoutes />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

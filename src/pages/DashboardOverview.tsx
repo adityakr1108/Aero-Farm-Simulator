@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { api, type Run } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,10 +8,6 @@ import { formatINR, formatPercent } from "@/lib/formatters";
 import { useNavigate } from "react-router-dom";
 import { FlaskConical, TrendingUp, Trophy, BarChart3, Sprout, ArrowRight, Droplets, Activity } from "lucide-react";
 import { toast } from "sonner";
-import {
-  formatSupabaseError,
-  isMissingSupabaseRelationWithStatus,
-} from "@/integrations/supabase/errors";
 
 interface Stats {
   totalRuns: number;
@@ -80,27 +76,10 @@ export default function DashboardOverview() {
   useEffect(() => {
     if (!user) return;
     const fetchStats = async () => {
-      const { data, error, status, statusText } = await supabase
-        .from("simulation_runs")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error("Failed to fetch dashboard stats:", { error, status, statusText });
-        if (isMissingSupabaseRelationWithStatus(error, status, "simulation_runs")) {
-          toast.error(
-            "Database tables not found (simulation_runs). Apply the Supabase migration to enable saving/history."
-          );
-        } else {
-          toast.error(
-            `Failed to load dashboard data: ${formatSupabaseError(error, status, statusText)}`
-          );
-        }
-        setStats(null);
-        setRecentRuns([]);
-        return;
-      }
+      const data: Run[] = await api.runs().catch(error => {
+        console.error("Could not load simulation history", error);
+        return [];
+      });
 
       if (!data || data.length === 0) {
         setStats(null);
@@ -117,7 +96,7 @@ export default function DashboardOverview() {
         profitableRuns: profitableRuns.length,
         bestRoi: best.roi,
         bestScenario: best.scenario_name,
-        totalRevenue: data.reduce((s, r) => s + r.revenue, 0),
+        totalRevenue: data.reduce<number>((s, r) => s + r.revenue, 0),
         avgSuccessProb: data.reduce((s, r) => s + r.success_probability, 0) / data.length,
       });
     };

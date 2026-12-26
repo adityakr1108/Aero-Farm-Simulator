@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { authClient } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,7 +25,15 @@ export default function ResetPassword() {
       return;
     }
 
-    const { error } = await supabase.auth.updateUser({ password });
+    const token = new URLSearchParams(window.location.search).get("token");
+    if (!token) {
+      toast.error("Open a valid password reset link from your email.");
+      setLoading(false);
+      return;
+    }
+    const { error } = await authClient.resetPassword({ newPassword: password, token }).catch(() => ({
+      error: { message: "Could not reach the sign-in service." },
+    }));
     if (error) toast.error(error.message);
     else {
       toast.success("Password updated successfully!");
@@ -47,7 +54,7 @@ export default function ResetPassword() {
               <Label htmlFor="password">New Password</Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input id="password" name="password" type="password" required minLength={6} className="pl-9" />
+                <Input id="password" name="password" type="password" required minLength={8} className="pl-9" />
               </div>
             </div>
             <div className="space-y-2">

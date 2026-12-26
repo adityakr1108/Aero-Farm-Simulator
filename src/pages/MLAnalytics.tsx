@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import { FullResult } from "@/hooks/useSimulator";
 import { clusterSimulationRuns, ClusterResult } from "@/lib/ml/clustering";
@@ -20,17 +20,10 @@ export default function MLAnalytics() {
     
     const fetchData = async () => {
       setLoading(true);
-      const { data, error } = await supabase
-        .from("simulation_runs")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error("Failed to load runs:", error);
-        setLoading(false);
-        return;
-      }
+      const data = await api.runs().catch(error => {
+        console.error("Could not load simulation history", error);
+        return [];
+      });
 
       // Map rows back to the FullResult structure so clustering can read it
       const mappedRuns: FullResult[] = data.map(r => ({

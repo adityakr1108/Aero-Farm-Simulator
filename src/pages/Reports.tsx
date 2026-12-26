@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { api, type Run } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,41 +9,8 @@ import { downloadCSV } from "@/lib/export";
 import { FileText, Download, Mail, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { FullResult } from "@/hooks/useSimulator";
-import {
-  formatSupabaseError,
-  isMissingSupabaseRelationWithStatus,
-} from "@/integrations/supabase/errors";
 
-interface RunRow {
-  id: string;
-  created_at: string;
-  scenario_name: string;
-  crop_key: string;
-  crop_name: string;
-  yield_kg: number;
-  success_probability: number;
-  total_cost: number;
-  revenue: number;
-  net_profit: number;
-  roi: number;
-  payback_period_years: number;
-  temperature_c: number;
-  humidity_pct: number;
-  light_hours_per_day: number;
-  light_power_kw: number;
-  co2_ppm: number;
-  plant_count: number;
-  electricity_price_per_kwh: number;
-  labour_cost_per_day: number;
-  nutrient_cost_per_day: number;
-  infrastructure_capex: number;
-  payback_horizon_years: number;
-  electricity_cost: number;
-  labour_cost: number;
-  nutrient_cost: number;
-  infrastructure_cost_per_cycle: number;
-  cycle_days: number;
-}
+type RunRow = Run;
 
 export default function Reports() {
   const { user } = useAuth();
@@ -51,60 +18,42 @@ export default function Reports() {
 
   const fetchRuns = async () => {
     if (!user) return;
-    const { data, error, status, statusText } = await supabase
-      .from("simulation_runs")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
-    if (error) {
-      console.error("Failed to fetch runs:", { error, status, statusText });
-      if (isMissingSupabaseRelationWithStatus(error, status, "simulation_runs")) {
-        toast.error(
-          "Database tables not found (simulation_runs). Apply the Supabase migration to enable saving/reports."
-        );
-      } else {
-        toast.error(`Failed to load reports: ${formatSupabaseError(error, status, statusText)}`);
-      }
-      setRuns([]);
-      return;
+    try {
+      setRuns(await api.runs());
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not load reports.");
     }
-
-    setRuns((data as RunRow[]) || []);
   };
 
   useEffect(() => { fetchRuns(); }, [user]);
 
   const handleExportCSV = async (run: RunRow) => {
-    const { data: states, error } = await supabase
-      .from("daily_states")
-      .select("*")
-      .eq("run_id", run.id)
-      .order("day");
-
-    if (error) {
-      console.error("Failed to fetch daily states:", error);
-      toast.error(`Failed to export: ${formatSupabaseError(error)}`);
-      return;
-    }
+    const data = await api.run(run.id).catch(error => {
+      toast.error(error instanceof Error ? error.message : "Could not export the report.");
+      return null;
+    });
+    if (!data) return;
+    const { states } = data;
 
     const fullResult: FullResult = {
       cropKey: run.crop_key,
       cropName: run.crop_name,
       scenarioName: run.scenario_name,
-      env: { temperature_c: run.temperature_c, humidity_pct: run.humidity_pct, light_hours_per_day: run.light_hours_per_day, light_power_kw: run.light_power_kw, co2_ppm: run.co2_ppm, plant_count: run.plant_count },
-      econ: { electricity_price_per_kwh: run.electricity_price_per_kwh, labour_cost_per_day: run.labour_cost_per_day, nutrient_cost_per_day: run.nutrient_cost_per_day, infrastructure_capex: run.infrastructure_capex, payback_horizon_years: run.payback_horizon_years },
-      sim: { daily_states: (states || []).map(s => ({ day: s.day, biomass_per_plant_g: s.biomass_per_plant_g, biomass_total_kg: s.biomass_total_kg, stress_factor: s.stress_factor, growth_stage: s.growth_stage })), yield_kg: run.yield_kg, success_probability: run.success_probability, cycle_days: run.cycle_days },
-      economics: { electricity_cost: run.electricity_cost, labour_cost: run.labour_cost, nutrient_cost: run.nutrient_cost, infrastructure_cost_per_cycle: run.infrastructure_cost_per_cycle, total_cost: run.total_cost, revenue: run.revenue, net_profit: run.net_profit, roi: run.roi, payback_period_years: run.payback_period_years, cost_per_kg: run.total_cost / Math.max(run.yield_kg, 0.001), profit_per_kg: run.net_profit / Math.max(run.yield_kg, 0.001) },
+      env: { water_ph: run.water_ph, ec_ms_cm: run.ec_ms_cm, temperature_c: run.temperature_c, humidity_pct: run.humidity_pct, light_hours_per_day: run.light_hours_per_day, light_power_kw: run.light_power_kw, co2_ppm: run.co2_ppm, plant_count: run.plant_count },
+      econ: { labour_cost_per_plant_per_day: run.labour_cost_per_plant_per_day, nutrient_cost_per_plant_per_day: run.nutrient_cost_per_plant_per_day, water_cost_per_litre: run.water_cost_per_litre, electricity_price_per_kwh: run.electricity_price_per_kwh, labour_cost_per_day: run.labour_cost_per_day, nutrient_cost_per_day: run.nutrient_cost_per_day, infrastructure_capex: run.infrastructure_capex, payback_horizon_years: run.payback_horizon_years },
+      sim: { daily_states: states, total_water_litres: run.total_water_litres, yield_kg: run.yield_kg, success_probability: run.success_probability, cycle_days: run.cycle_days },
+      economics: { water_cost: run.water_cost, electricity_cost: run.electricity_cost, labour_cost: run.labour_cost, nutrient_cost: run.nutrient_cost, infrastructure_cost_per_cycle: run.infrastructure_cost_per_cycle, total_cost: run.total_cost, revenue: run.revenue, net_profit: run.net_profit, roi: run.roi, payback_period_years: run.payback_period_years, cost_per_kg: run.total_cost / Math.max(run.yield_kg, 0.001), profit_per_kg: run.net_profit / Math.max(run.yield_kg, 0.001) },
     };
     downloadCSV(fullResult);
   };
 
   const handleDelete = async (id: string) => {
-    const { error } = await supabase.from("simulation_runs").delete().eq("id", id);
-    if (error) toast.error("Failed to delete");
-    else {
+    try {
+      await api.deleteRun(id);
       toast.success("Run deleted");
-      setRuns(runs.filter(r => r.id !== id));
+      setRuns(previous => previous.filter(run => run.id !== id));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete the report.");
     }
   };
 

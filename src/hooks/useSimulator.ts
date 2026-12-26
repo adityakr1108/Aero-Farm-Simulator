@@ -9,7 +9,6 @@ import {
   EconomicConfig,
   SimulationResult,
   EconomicResult,
-  DailyState,
   runSimulation,
   evaluateEconomics,
   findBestSetup,
@@ -17,13 +16,9 @@ import {
 import * as tf from "@tensorflow/tfjs";
 import { buildModel, predictYieldAndStress } from "@/lib/ml/tensorflowEngine";
 import { generateEmpiricalData } from "@/lib/ml/training";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import {
-  formatSupabaseError,
-  isMissingSupabaseRelationWithStatus,
-} from "@/integrations/supabase/errors";
 
 export interface FullResult {
   cropKey: string;
@@ -53,15 +48,15 @@ export function useSimulator() {
       if (!user) return { ok: false as const, reason: "not-authenticated" as const };
       const crop = getCrop(r.cropKey)!;
 
-      const {
-        data: run,
-        error: runError,
-        status: runStatus,
-        statusText: runStatusText,
-      } = await supabase
-        .from("simulation_runs")
-        .insert({
-          user_id: user.id,
+      try {
+        const run = await api.save({
+          water_ph: r.env.water_ph,
+          ec_ms_cm: r.env.ec_ms_cm,
+          labour_cost_per_plant_per_day: r.econ.labour_cost_per_plant_per_day,
+          nutrient_cost_per_plant_per_day: r.econ.nutrient_cost_per_plant_per_day,
+          water_cost_per_litre: r.econ.water_cost_per_litre,
+          total_water_litres: r.sim.total_water_litres,
+          water_cost: r.economics.water_cost,
           scenario_name: r.scenarioName || "Untitled",
           crop_key: r.cropKey,
           crop_name: crop.name,
@@ -88,63 +83,12 @@ export function useSimulator() {
           net_profit: r.economics.net_profit,
           roi: r.economics.roi,
           payback_period_years: r.economics.payback_period_years,
-        } as any)
-        .select()
-        .single();
-
-      if (runError) {
-        console.error("Failed to save run:", { runError, runStatus, runStatusText });
-        if (isMissingSupabaseRelationWithStatus(runError, runStatus, "simulation_runs")) {
-          toast.error(
-            "Database tables not found (simulation_runs). Apply the Supabase migration before saving runs."
-          );
-        } else {
-          toast.error(
-            `Failed to save simulation: ${formatSupabaseError(runError, runStatus, runStatusText)}`
-          );
-        }
+        }, r.sim.daily_states);
+        return { ok: true as const, runId: run.id };
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Could not save simulation.");
         return { ok: false as const, reason: "save-failed" as const };
       }
-
-      // Save daily states in batches
-      const states = r.sim.daily_states.map((s) => ({
-        run_id: run.id,
-        day: s.day,
-        biomass_per_plant_g: s.biomass_per_plant_g,
-        biomass_total_kg: s.biomass_total_kg,
-        stress_factor: s.stress_factor,
-        growth_stage: s.growth_stage,
-      }));
-
-      const batchSize = 50;
-      for (let i = 0; i < states.length; i += batchSize) {
-        const {
-          error: statesError,
-          status: statesStatus,
-          statusText: statesStatusText,
-        } = await supabase
-          .from("daily_states")
-          .insert(states.slice(i, i + batchSize));
-        if (statesError) {
-          console.error("Failed to save daily states:", {
-            statesError,
-            statesStatus,
-            statesStatusText,
-          });
-          if (isMissingSupabaseRelationWithStatus(statesError, statesStatus, "daily_states")) {
-            toast.error(
-              "Database tables not found (daily_states). Apply the Supabase migration before saving runs."
-            );
-          } else {
-            toast.error(
-              `Failed to save daily states: ${formatSupabaseError(statesError, statesStatus, statesStatusText)}`
-            );
-          }
-          return { ok: false as const, reason: "save-failed" as const };
-        }
-      }
-
-      return { ok: true as const, runId: run.id };
     },
     [user]
   );
@@ -256,19 +200,12 @@ export function useSimulator() {
 
   const loadRun = useCallback(
     async (runId: string) => {
-      const { data: run } = await supabase
-        .from("simulation_runs")
-        .select("*")
-        .eq("id", runId)
-        .single();
-
-      if (!run) return;
-
-      const { data: states } = await supabase
-        .from("daily_states")
-        .select("*")
-        .eq("run_id", runId)
-        .order("day");
+      const data = await api.run(runId).catch(error => {
+        toast.error(error instanceof Error ? error.message : "Could not load the run.");
+        return null;
+      });
+      if (!data) return;
+      const { run, states } = data;
 
       const crop = getCrop(run.crop_key);
       if (!crop) return;
@@ -280,35 +217,25 @@ export function useSimulator() {
         light_power_kw: run.light_power_kw,
         co2_ppm: run.co2_ppm,
         plant_count: run.plant_count,
-        water_ph: 6.0,
-        ec_ms_cm: 1.5,
+        water_ph: run.water_ph,
+        ec_ms_cm: run.ec_ms_cm,
       };
 
       const loadedEcon: EconomicConfig = {
         electricity_price_per_kwh: run.electricity_price_per_kwh,
         labour_cost_per_day: run.labour_cost_per_day,
-        labour_cost_per_plant_per_day: 0.05,
+        labour_cost_per_plant_per_day: run.labour_cost_per_plant_per_day,
         nutrient_cost_per_day: run.nutrient_cost_per_day,
-        nutrient_cost_per_plant_per_day: 0.1,
+        nutrient_cost_per_plant_per_day: run.nutrient_cost_per_plant_per_day,
         infrastructure_capex: run.infrastructure_capex,
         payback_horizon_years: run.payback_horizon_years,
-        water_cost_per_litre: 0.3,
+        water_cost_per_litre: run.water_cost_per_litre,
       };
 
       setCropKey(run.crop_key);
       setScenarioName(run.scenario_name);
       setEnv(loadedEnv);
       setEcon(loadedEcon);
-
-      const dailyStates: DailyState[] = (states || []).map((s) => ({
-        day: s.day,
-        biomass_per_plant_g: s.biomass_per_plant_g,
-        biomass_total_kg: s.biomass_total_kg,
-        stress_factor: s.stress_factor,
-        growth_stage: s.growth_stage,
-        nutrient_uptake_g: 0,
-        water_usage_litres: 0,
-      }));
 
       setResult({
         cropKey: run.crop_key,
@@ -317,17 +244,17 @@ export function useSimulator() {
         env: loadedEnv,
         econ: loadedEcon,
         sim: {
-          daily_states: dailyStates,
+          daily_states: states,
           yield_kg: run.yield_kg,
           success_probability: run.success_probability,
           cycle_days: run.cycle_days,
-          total_water_litres: 0,
+          total_water_litres: run.total_water_litres,
         },
         economics: {
           electricity_cost: run.electricity_cost,
           labour_cost: run.labour_cost,
           nutrient_cost: run.nutrient_cost,
-          water_cost: 0,
+          water_cost: run.water_cost,
           infrastructure_cost_per_cycle: run.infrastructure_cost_per_cycle,
           total_cost: run.total_cost,
           revenue: run.revenue,
