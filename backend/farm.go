@@ -244,11 +244,11 @@ func (a *app) plant(w http.ResponseWriter, r *http.Request, u user) error {
 		return err
 	}
 	answer, err := a.cf.ai(ctx, textModel, map[string]any{
-		"messages": []map[string]string{
-			{"role": "system", "content": "You plan aeroponic crop cycles. Respond only with a JSON object with a tasks array. Each task has an integer day_offset from 1 to 150, a short title, and a one-sentence description."},
-			{"role": "user", "content": "Create 8 to 12 dated growing milestones for " + cropNames[crop] + " in aeroponics, from germination to harvest. Use realistic days after sowing. Include practical checks and say when harvest readiness depends on plant condition."},
-		},
-		"temperature": 0.2, "max_tokens": 2200, "response_format": taskResponseFormat(),
+		"prompt": "Create 8 to 12 aeroponic growing milestones for " + cropNames[crop] +
+			" from germination to harvest. Include practical checks and use realistic days after sowing. " +
+			"Return only a JSON object like {\"tasks\":[{\"day_offset\":5,\"title\":\"Check seedlings\",\"description\":\"Inspect for healthy roots.\"}]}. " +
+			"Use integer day_offset values from 1 to 150, short titles, and one sentence per description.",
+		"temperature": 0.2, "max_tokens": 2200,
 	})
 	if err != nil {
 		return err
@@ -258,7 +258,12 @@ func (a *app) plant(w http.ResponseWriter, r *http.Request, u user) error {
 		block = strings.TrimPrefix(block, "json")
 		answer = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(block), "```"))
 	}
-	if json.Unmarshal([]byte(answer), &schedule) != nil || len(schedule.Tasks) < 1 || len(schedule.Tasks) > 20 {
+	if strings.HasPrefix(answer, "[") {
+		err = json.Unmarshal([]byte(answer), &schedule.Tasks)
+	} else {
+		err = json.Unmarshal([]byte(answer), &schedule)
+	}
+	if err != nil || len(schedule.Tasks) < 1 || len(schedule.Tasks) > 20 {
 		return errors.New("Workers AI schedule did not contain a valid tasks array")
 	}
 	sort.SliceStable(schedule.Tasks, func(i, j int) bool { return schedule.Tasks[i].Day < schedule.Tasks[j].Day })

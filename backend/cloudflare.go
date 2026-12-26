@@ -95,7 +95,7 @@ func (c cloudflare) ai(ctx context.Context, model string, input map[string]any) 
 		return "", err
 	}
 	var answer string
-	if len(result.Response) > 0 && result.Response[0] == '{' {
+	if len(result.Response) > 0 && (result.Response[0] == '{' || result.Response[0] == '[') {
 		answer = string(result.Response)
 	} else {
 		_ = json.Unmarshal(result.Response, &answer)
