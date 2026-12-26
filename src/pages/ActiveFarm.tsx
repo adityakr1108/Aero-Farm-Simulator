@@ -41,17 +41,16 @@ export default function ActiveFarm() {
     setStarting(true);
     
     try {
-      // 1. Call Gemini to generate the day-by-day plan
-      toast.loading("AI is generating your custom daily plan...", { id: "gemini-plan" });
+      toast.loading("AI is generating your crop schedule...", { id: "farm-plan" });
       
       await api.plant(selectedCrop);
 
-      toast.success("Farm cycle started! Your daily plan is ready.", { id: "gemini-plan" });
+      toast.success("Farm cycle started. Your schedule is ready.", { id: "farm-plan" });
       await fetchActiveFarm();
 
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message || "Something went wrong.", { id: "gemini-plan" });
+      toast.error(err.message || "Something went wrong.", { id: "farm-plan" });
     } finally {
       setStarting(false);
     }
@@ -142,7 +141,7 @@ export default function ActiveFarm() {
             </div>
             <CardTitle className="font-display text-xl">Start a New Crop Cycle</CardTitle>
             <p className="text-sm text-muted-foreground">
-              Select a crop, and Gemini AI will generate a custom day-by-day task schedule 
+              Select a crop to generate a schedule of growing milestones
               from sowing to harvest. You can then sync it to Google/Apple Calendar.
             </p>
           </CardHeader>

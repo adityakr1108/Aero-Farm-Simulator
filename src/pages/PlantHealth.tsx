@@ -274,7 +274,7 @@ export default function PlantHealth() {
         </h2>
         <p className="text-muted-foreground mt-1 text-sm md:text-base">
           Upload a photo of a sick leaf, yellowing stem, or suspected pest. 
-          Gemini Vision will analyze it and prescribe an aeroponic treatment plan.
+          Get an AI assessment of visible symptoms and practical checks for your plant.
         </p>
       </div>
 
@@ -339,7 +339,7 @@ export default function PlantHealth() {
               ) : (
                 <>
                   <Sparkles className="mr-2 h-5 w-5" />
-                  Ask Gemini Vision
+                  Analyze photo
                 </>
               )}
             </Button>

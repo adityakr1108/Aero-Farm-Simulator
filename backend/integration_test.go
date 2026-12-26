@@ -148,6 +148,13 @@ func TestAccountAndFarmLifecycle(t *testing.T) {
 	}
 	request(one, "POST", "/api/farm/"+farm.Crop.ID+"/harvest", nil, 200, nil)
 	request(one, "POST", "/api/advice", map[string]string{"crop_key": "lettuce"}, 200, nil)
+	var scan struct{ Diagnosis string }
+	request(one, "POST", "/api/scan", map[string]string{
+		"mime_type": "image/jpeg", "image_base64": "/9j/",
+	}, 200, &scan)
+	if scan.Diagnosis != "Mock plant observations" {
+		t.Fatalf("Unexpected scanner response: %q", scan.Diagnosis)
+	}
 	request(one, "DELETE", "/api/runs/"+run.ID, nil, 200, nil)
 
 	request(one, "POST", "/api/auth/request-reset", map[string]string{"email": "one@example.test"}, 200, nil)

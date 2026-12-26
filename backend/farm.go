@@ -12,7 +12,7 @@ import (
 )
 
 const textModel = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-const visionModel = "@cf/meta/llama-3.2-11b-vision-instruct"
+const visionModel = "@cf/qwen/qwen3.8-27b"
 
 var cropNames = map[string]string{
 	"lettuce": "Lettuce", "strawberry": "Strawberry", "saffron": "Saffron", "basil": "Basil", "spinach": "Spinach",
@@ -243,14 +243,23 @@ func (a *app) plant(w http.ResponseWriter, r *http.Request, u user) error {
 	if err = a.aiQuota(r, u); err != nil {
 		return err
 	}
-	answer, err := a.cf.ai(ctx, textModel, map[string]any{"prompt": "Create 8–12 aeroponic growing milestones for " + cropNames[crop] + ". Return JSON with a tasks array. Each task has integer day_offset (1 to 150), title and description. Include germination, care and harvest.",
-		"max_tokens": 1600, "response_format": taskResponseFormat()})
+	answer, err := a.cf.ai(ctx, textModel, map[string]any{
+		"messages": []map[string]string{
+			{"role": "system", "content": "You plan aeroponic crop cycles. Respond only with a JSON object with a tasks array. Each task has an integer day_offset from 1 to 150, a short title, and a one-sentence description."},
+			{"role": "user", "content": "Create 8 to 12 dated growing milestones for " + cropNames[crop] + " in aeroponics, from germination to harvest. Use realistic days after sowing. Include practical checks and say when harvest readiness depends on plant condition."},
+		},
+		"temperature": 0.2, "max_tokens": 2200, "response_format": taskResponseFormat(),
+	})
 	if err != nil {
 		return err
 	}
 	var schedule struct{ Tasks []task }
+	if block, ok := strings.CutPrefix(answer, "```"); ok {
+		block = strings.TrimPrefix(block, "json")
+		answer = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(block), "```"))
+	}
 	if json.Unmarshal([]byte(answer), &schedule) != nil || len(schedule.Tasks) < 1 || len(schedule.Tasks) > 20 {
-		return apiError{502, "The AI returned an invalid plan."}
+		return errors.New("Workers AI schedule did not contain a valid tasks array")
 	}
 	sort.SliceStable(schedule.Tasks, func(i, j int) bool { return schedule.Tasks[i].Day < schedule.Tasks[j].Day })
 	now := time.Now()
@@ -342,9 +351,12 @@ func (a *app) scan(w http.ResponseWriter, r *http.Request, u user) error {
 		return err
 	}
 	answer, err := a.cf.ai(r.Context(), visionModel, map[string]any{
-		"image":      "data:" + body.MIME + ";base64," + body.Image,
-		"messages":   []map[string]string{{"role": "user", "content": "Review visible plant stress, pest or disease symptoms for an aeroponic grower. Note uncertainty and give practical checks and next steps. Use Markdown headings for diagnosis, severity, treatment and prevention."}},
-		"max_tokens": 900,
+		"messages": []map[string]any{{"role": "user", "content": []map[string]any{
+			{"type": "text", "text": "Review this plant photo for visible stress, pests or disease. Use Markdown headings for observations, severity, next steps and prevention. If there are no clear symptoms, say so. Mention uncertainty, and suggest practical checks for an aeroponic grower without guessing causes the image cannot establish."},
+			{"type": "image_url", "image_url": map[string]string{"url": "data:" + body.MIME + ";base64," + body.Image}},
+		}}},
+		"reasoning_effort":      "low",
+		"max_completion_tokens": 1800,
 	})
 	if err != nil {
 		return err

@@ -20,10 +20,17 @@ createServer(async (req, res) => {
   }
 
   if (req.url.includes("/ai/run/")) {
-    const response = body.response_format ? {
-      tasks: [{ day_offset: 5, title: "Check roots", description: "Inspect seedlings." }],
-    } : "Mock AI response";
-    res.end(JSON.stringify({ success: true, result: { response } }));
+    let result = { response: "Mock AI response" };
+    if (req.url.endsWith("/@cf/qwen/qwen3.8-27b")) {
+      const image = body.messages?.[0]?.content?.find(part => part.type === "image_url");
+      if (image?.image_url?.url.startsWith("data:image/jpeg;base64,")) {
+        result = { choices: [{ message: { content: "Mock plant observations" } }] };
+      }
+    } else if (body.response_format && Array.isArray(body.messages)) {
+      const schedule = { tasks: [{ day_offset: 5, title: "Check roots", description: "Inspect seedlings." }] };
+      result = { response: "```json\n" + JSON.stringify(schedule) + "\n```" };
+    }
+    res.end(JSON.stringify({ success: true, result }));
     return;
   }
 

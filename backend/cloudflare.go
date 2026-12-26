@@ -85,6 +85,9 @@ func (c cloudflare) ai(ctx context.Context, model string, input map[string]any) 
 	var result struct {
 		Response    json.RawMessage
 		Description string
+		Choices     []struct {
+			Message struct{ Content string }
+		}
 	}
 	if err := c.call(ctx, "/ai/run/"+model, input, &result); err != nil {
 		var upstream providerError
@@ -102,6 +105,9 @@ func (c cloudflare) ai(ctx context.Context, model string, input map[string]any) 
 	answer = strings.TrimSpace(answer)
 	if answer == "" {
 		answer = strings.TrimSpace(result.Description)
+	}
+	if answer == "" && len(result.Choices) > 0 {
+		answer = strings.TrimSpace(result.Choices[0].Message.Content)
 	}
 	if answer == "" {
 		return "", errors.New("empty Workers AI response")
