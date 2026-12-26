@@ -22,11 +22,13 @@ createServer(async (req, res) => {
   if (req.url.includes("/ai/run/")) {
     let result = { response: "Mock AI response" };
     if (req.url.endsWith("/@cf/moondream/moondream3.1-9B-A2B")) {
-      if (body.task === "query" && body.image?.startsWith("data:image/jpeg;base64,")) {
-        result = { answer: "Mock plant observations" };
+      if (body.task === "caption" && body.image?.startsWith("data:image/jpeg;base64,")) {
+        result = { caption: "Mint leaves" };
       } else {
         result = {};
       }
+    } else if (body.prompt?.includes("Mint leaves")) {
+      result = { response: "Mock plant observations" };
     } else if (body.prompt?.includes("growing milestones")) {
       const schedule = { tasks: [{ day_offset: 5, title: "Check roots", description: "Inspect seedlings." }] };
       result = { response: "```json\n" + JSON.stringify(schedule) + "\n```" };
