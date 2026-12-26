@@ -27,8 +27,6 @@ createServer(async (req, res) => {
       } else {
         result = {};
       }
-    } else if (body.prompt?.includes("plant photo assessment")) {
-      result = { response: "Mock plant observations" };
     } else if (body.prompt?.includes("growing milestones")) {
       const schedule = { tasks: [{ day_offset: 5, title: "Check roots", description: "Inspect seedlings." }] };
       result = { response: "```json\n" + JSON.stringify(schedule) + "\n```" };

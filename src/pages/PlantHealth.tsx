@@ -20,24 +20,6 @@ function getSectionIcon(text: string) {
   return <Leaf className="h-5 w-5" />;
 }
 
-/* ---------- Severity badge ---------- */
-function SeverityBadge({ text }: { text: string }) {
-  const t = text.toLowerCase();
-  if (t.includes("severe") || t.includes("critical") || t.includes("high")) {
-    return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400">🔴 Severe</span>;
-  }
-  if (t.includes("moderate") || t.includes("medium")) {
-    return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">🟡 Moderate</span>;
-  }
-  if (t.includes("mild") || t.includes("low") || t.includes("minor")) {
-    return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">🟢 Mild</span>;
-  }
-  if (t.includes("healthy") || t.includes("no issue") || t.includes("normal")) {
-    return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">✅ Healthy</span>;
-  }
-  return null;
-}
-
 /* ---------- Custom Markdown components ---------- */
 const markdownComponents: Components = {
   h1: ({ children, ...props }) => (
@@ -86,16 +68,11 @@ const markdownComponents: Components = {
     </h4>
   ),
 
-  p: ({ children, ...props }) => {
-    const text = typeof children === "string" ? children : "";
-    const badge = <SeverityBadge text={text} />;
-    return (
-      <p className="text-sm leading-relaxed text-foreground/85 mb-3 last:mb-0" {...props}>
-        {badge && <span className="mr-2">{badge}</span>}
-        {children}
-      </p>
-    );
-  },
+  p: ({ children, ...props }) => (
+    <p className="text-sm leading-relaxed text-foreground/85 mb-3 last:mb-0" {...props}>
+      {children}
+    </p>
+  ),
 
   strong: ({ children, ...props }) => (
     <strong className="font-semibold text-foreground" {...props}>
@@ -357,10 +334,10 @@ export default function PlantHealth() {
                 <Sparkles className="h-5 w-5 text-primary" />
               )}
               <div>
-                <span className="block">Diagnosis & Treatment Plan</span>
+                <span className="block">Plant scan report</span>
                 {diagnosis && (
                   <span className="block text-xs font-normal text-muted-foreground mt-0.5">
-                    AI-powered plant pathology report
+                    Visible signs and practical checks
                   </span>
                 )}
               </div>
@@ -380,7 +357,7 @@ export default function PlantHealth() {
               <div className="h-64 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-border rounded-xl bg-muted/20">
                 <Activity className="h-10 w-10 text-muted-foreground mb-3 opacity-20" />
                 <p className="text-muted-foreground text-sm max-w-[250px]">
-                  Upload a photo and run the scanner to see your customized pathology report here.
+                  Analyze a photo to see the results here.
                 </p>
               </div>
             )}

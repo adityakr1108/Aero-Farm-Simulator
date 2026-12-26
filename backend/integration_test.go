@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"strings"
 	"testing"
 	"time"
 )
@@ -152,7 +153,7 @@ func TestAccountAndFarmLifecycle(t *testing.T) {
 	request(one, "POST", "/api/scan", map[string]string{
 		"mime_type": "image/jpeg", "image_base64": "/9j/",
 	}, 200, &scan)
-	if scan.Diagnosis != "Mock plant observations" {
+	if !strings.Contains(scan.Diagnosis, "Yellow or pale leaves") || !strings.Contains(scan.Diagnosis, "solution pH and EC") {
 		t.Fatalf("Unexpected scanner response: %q", scan.Diagnosis)
 	}
 	request(one, "DELETE", "/api/runs/"+run.ID, nil, 200, nil)

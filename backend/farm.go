@@ -368,7 +368,7 @@ func (a *app) scan(w http.ResponseWriter, r *http.Request, u user) error {
 	for key, question := range checks {
 		questions[key] = map[string]string{"type": "noul", "instructions": question}
 	}
-	var observation struct{ Answers map[string]json.RawMessage }
+	var observation struct{ Answers map[string]*float64 }
 	err = a.cf.call(ctx, "/ai/run/@cf/cloudflare/"+visionModel, map[string]any{
 		"model": visionModel, "state": "Evaluate only what is visible in this plant photo.",
 		"images": []string{"data:" + body.MIME + ";base64," + body.Image}, "questions": questions,
@@ -376,19 +376,35 @@ func (a *app) scan(w http.ResponseWriter, r *http.Request, u user) error {
 	if err != nil {
 		return err
 	}
-	if len(observation.Answers) != len(questions) {
-		return errors.New("Workers AI did not return all plant observation scores")
+	for key := range questions {
+		score := observation.Answers[key]
+		if score == nil || *score < 0 || *score > 1 {
+			return errors.New("Workers AI did not return valid plant observation scores")
+		}
 	}
-	answer, err := a.cf.ai(ctx, textModel, map[string]any{
-		"prompt": "Write a concise plant photo assessment for an aeroponic grower. Use Markdown headings for observations, severity, and next steps. " +
-			"The results below estimate whether each feature is visible. Only mention a symptom as visible if its probability is at least 0.8. " +
-			"If the plant isn't clearly visible, ask for a clearer photo. When no symptom is confidently visible, say so. " +
-			"Explain uncertainty and suggest practical checks without diagnosing disease. Results: " + mustJSON(observation.Answers),
-		"max_tokens": 650,
-	})
-	if err != nil {
-		return err
+	if *observation.Answers["clear_plant"] < 0.65 {
+		reply(w, 200, map[string]string{"diagnosis": "## Photo needs more detail\n\nTake a close-up in even light. Include the affected leaf and its underside, and keep the plant in focus."})
+		return nil
 	}
-	reply(w, 200, map[string]string{"diagnosis": answer})
+	signs := []struct{ key, label, check string }{
+		{"yellowing", "Yellow or pale leaves", "Check which leaves are affected and measure nutrient solution pH and EC."},
+		{"wilting", "Wilting or curled leaves", "Check the misting nozzles and confirm the roots are getting moisture."},
+		{"spots", "Dark spots or damaged leaf tissue", "Compare affected leaves and take another photo if the spots spread."},
+		{"residue", "Powdery or fuzzy residue", "Inspect both sides of the leaf and check for persistent moisture around the canopy."},
+		{"pests", "Possible signs of pest activity", "Inspect leaf undersides and stems with a magnifier."},
+	}
+	var findings, nextSteps []string
+	for _, sign := range signs {
+		if *observation.Answers[sign.key] >= 0.8 {
+			findings = append(findings, "- "+sign.label)
+			nextSteps = append(nextSteps, "- "+sign.check)
+		}
+	}
+	report := "## Observations\n\nNo clear signs of yellowing, wilting, leaf damage, residue, or pest activity were flagged in this photo.\n\n## Next steps\n\nIf you're seeing a problem in person, scan a close-up of the affected area, including the underside of the leaf."
+	if len(findings) > 0 {
+		report = "## Possible signs in this photo\n\n" + strings.Join(findings, "\n") +
+			"\n\n## Next steps\n\n" + strings.Join(nextSteps, "\n") + "\n\nCheck the plant in person to confirm the cause."
+	}
+	reply(w, 200, map[string]string{"diagnosis": report})
 	return nil
 }
