@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { authClient } from "@/lib/api";
+import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,15 +31,15 @@ export default function ResetPassword() {
       setLoading(false);
       return;
     }
-    const { error } = await authClient.resetPassword({ newPassword: password, token }).catch(() => ({
-      error: { message: "Could not reach the sign-in service." },
-    }));
-    if (error) toast.error(error.message);
-    else {
-      toast.success("Password updated successfully!");
-      navigate("/");
+    try {
+      await api.reset(token, password);
+      toast.success("Password updated. Sign in with your new password.");
+      navigate("/auth", { replace: true });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not reset your password.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (

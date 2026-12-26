@@ -1,4 +1,3 @@
-import { createAuthClient } from "better-auth/react";
 import type { DailyState } from "@/lib/simulation";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -12,7 +11,7 @@ export type FarmTask = {
   id: string; day_offset: number; task_date: string; title: string; description: string; is_completed: boolean;
 };
 
-export const authClient = createAuthClient();
+export type Account = { id: string; name: string; email: string };
 
 async function request<T>(path: string, method = "GET", data?: unknown): Promise<T> {
   const response = await fetch(`/api${path}`, {
@@ -31,6 +30,12 @@ async function request<T>(path: string, method = "GET", data?: unknown): Promise
 }
 
 export const api = {
+  session: () => request<{ user: Account | null }>("/auth/session"),
+  signIn: (email: string, password: string) => request<{ user: Account }>("/auth/sign-in", "POST", { email, password }),
+  signUp: (email: string, password: string, name: string) => request<{ ok: true }>("/auth/sign-up", "POST", { email, password, name }),
+  signOut: () => request<{ ok: true }>("/auth/sign-out", "POST"),
+  requestReset: (email: string) => request<{ ok: true }>("/auth/request-reset", "POST", { email }),
+  reset: (token: string, password: string) => request<{ ok: true }>("/auth/reset", "POST", { token, password }),
   config: () => request<{ emailEnabled: boolean; googleEnabled: boolean }>("/config"),
   runs: (limit?: number) => request<Run[]>(limit ? `/runs?limit=${limit}` : "/runs"),
   runCount: () => request<{ count: number }>("/run-count"),

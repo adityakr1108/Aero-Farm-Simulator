@@ -1,21 +1,23 @@
 services:
   - type: web
     name: aerofarm-api
-    runtime: node
+    runtime: go
     plan: free
-    buildCommand: npm ci --legacy-peer-deps
-    startCommand: node server/index.mjs
+    buildCommand: go build -trimpath -o aerofarm ./backend
+    startCommand: ./aerofarm
     healthCheckPath: /health
     envVars:
-      - key: NODE_ENV
-        value: production
+      - key: GO_VERSION
+        value: "1.26.4"
       - key: API_PROXY_SECRET
-        sync: false
-      - key: NODE_VERSION
-        value: "24"
-      - key: DATABASE_URL
         sync: false
       - key: PUBLIC_ORIGIN
         sync: false
-      - key: BETTER_AUTH_SECRET
-        generateValue: true
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_D1_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: AEROFARM_PRODUCTION
+        value: "true"

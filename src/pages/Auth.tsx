@@ -11,6 +11,12 @@ import { toast } from "sonner";
 export default function AuthPage() {
   const { signIn, signUp, signInWithGoogle, resetPassword } = useAuth();
   const methods = useSignInMethods();
+  const params = new URLSearchParams(window.location.search);
+  const status = params.get("verified") ? "Email verified. You can sign in now."
+    : params.get("error") === "existing-email" ? "This email already has an account. Sign in with your password."
+    : params.get("error") === "google" ? "Google sign-in could not be completed. Please try again."
+    : params.get("error") === "verification" ? "This link has expired or was already used. Request a password reset if you still need access."
+    : null;
   const [loading, setLoading] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
 
@@ -79,6 +85,7 @@ export default function AuthPage() {
           <CardDescription>Predict crop growth & profitability before investing</CardDescription>
         </CardHeader>
         <CardContent>
+          {status && <p role="status" className="mb-4 text-sm text-muted-foreground">{status}</p>}
           {methods === undefined ? <p role="status">Connecting to AeroFarm…</p> : (
           !methods || (!methods.emailEnabled && !methods.googleEnabled) ? (
             <p role="status">Sign-in is temporarily unavailable. Please try again shortly.</p>

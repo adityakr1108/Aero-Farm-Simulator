@@ -1,0 +1,8 @@
+name = "aerofarm-database"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aerofarm-db"
+database_id = "d5389c4f-b9ca-4de8-abd9-962c37082cc9"
+migrations_dir = "migrations"
