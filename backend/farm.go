@@ -12,7 +12,7 @@ import (
 )
 
 const textModel = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-const visionModel = "@cf/qwen/qwen3.8-27b"
+const visionModel = "@cf/moondream/moondream3.1-9B-A2B"
 
 var cropNames = map[string]string{
 	"lettuce": "Lettuce", "strawberry": "Strawberry", "saffron": "Saffron", "basil": "Basil", "spinach": "Spinach",
@@ -351,12 +351,11 @@ func (a *app) scan(w http.ResponseWriter, r *http.Request, u user) error {
 		return err
 	}
 	answer, err := a.cf.ai(r.Context(), visionModel, map[string]any{
-		"messages": []map[string]any{{"role": "user", "content": []map[string]any{
-			{"type": "text", "text": "Review this plant photo for visible stress, pests or disease. Use Markdown headings for observations, severity, next steps and prevention. If there are no clear symptoms, say so. Mention uncertainty, and suggest practical checks for an aeroponic grower without guessing causes the image cannot establish."},
-			{"type": "image_url", "image_url": map[string]string{"url": "data:" + body.MIME + ";base64," + body.Image}},
-		}}},
-		"reasoning_effort":      "low",
-		"max_completion_tokens": 1800,
+		"task":       "query",
+		"image":      "data:" + body.MIME + ";base64," + body.Image,
+		"question":   "What symptoms of stress, pests or disease are visible in this plant photo? Use short Markdown sections for observations, severity, and next steps. If there are no clear symptoms, say so. Give practical checks for an aeroponic grower and state what the photo alone cannot establish.",
+		"reasoning":  false,
+		"max_tokens": 420,
 	})
 	if err != nil {
 		return err
