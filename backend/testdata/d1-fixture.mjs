@@ -21,13 +21,13 @@ createServer(async (req, res) => {
 
   if (req.url.includes("/ai/run/")) {
     let result = { response: "Mock AI response" };
-    if (req.url.endsWith("/@cf/moondream/moondream3.1-9B-A2B")) {
-      if (body.task === "caption" && body.image?.startsWith("data:image/jpeg;base64,")) {
-        result = { caption: "Mint leaves" };
+    if (req.url.endsWith("/@cf/cloudflare/clef-flash")) {
+      if (body.model === "clef-flash" && body.images?.[0]?.startsWith("data:image/jpeg;base64,")) {
+        result = { answers: Object.fromEntries(Object.keys(body.questions).map(key => [key, 0.9])) };
       } else {
         result = {};
       }
-    } else if (body.prompt?.includes("Mint leaves")) {
+    } else if (body.prompt?.includes("plant photo assessment")) {
       result = { response: "Mock plant observations" };
     } else if (body.prompt?.includes("growing milestones")) {
       const schedule = { tasks: [{ day_offset: 5, title: "Check roots", description: "Inspect seedlings." }] };

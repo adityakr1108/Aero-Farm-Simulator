@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"slices"
 	"strings"
 )
 
@@ -83,22 +82,16 @@ func (c cloudflare) query(ctx context.Context, out any, statement string, params
 }
 
 func (c cloudflare) ai(ctx context.Context, model string, input map[string]any) (string, error) {
-	var raw json.RawMessage
 	var result struct {
 		Response    json.RawMessage
 		Description string
-		Answer      string
-		Caption     string
 	}
-	if err := c.call(ctx, "/ai/run/"+model, input, &raw); err != nil {
+	if err := c.call(ctx, "/ai/run/"+model, input, &result); err != nil {
 		var upstream providerError
 		if errors.As(err, &upstream) && upstream.status == 429 {
 			return "", apiError{429, "Workers AI is busy. Try again shortly."}
 		}
 		return "", err
-	}
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return "", fmt.Errorf("invalid Workers AI response for %s: %w", model, err)
 	}
 	var answer string
 	if len(result.Response) > 0 && (result.Response[0] == '{' || result.Response[0] == '[') {
@@ -111,20 +104,7 @@ func (c cloudflare) ai(ctx context.Context, model string, input map[string]any) 
 		answer = strings.TrimSpace(result.Description)
 	}
 	if answer == "" {
-		answer = strings.TrimSpace(result.Answer)
-	}
-	if answer == "" {
-		answer = strings.TrimSpace(result.Caption)
-	}
-	if answer == "" {
-		var fields map[string]json.RawMessage
-		_ = json.Unmarshal(raw, &fields)
-		keys := make([]string, 0, len(fields))
-		for key := range fields {
-			keys = append(keys, key)
-		}
-		slices.Sort(keys)
-		return "", fmt.Errorf("empty Workers AI response for %s (fields %v)", model, keys)
+		return "", fmt.Errorf("empty Workers AI response for %s", model)
 	}
 	return answer, nil
 }
