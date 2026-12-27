@@ -8,6 +8,7 @@ import AuthPage from "@/pages/Auth";
 import ResetPassword from "@/pages/ResetPassword";
 import NotFound from "@/pages/NotFound";
 import LandingPage from "@/pages/LandingPage";
+import LegalPage from "@/pages/LegalPage";
 import AppLayout from "@/components/AppLayout";
 import DashboardOverview from "@/pages/DashboardOverview";
 import Simulator from "@/pages/Simulator";
@@ -46,6 +47,8 @@ const AppRoutes = () => (
   <Routes>
     {/* Public routes */}
     <Route path="/" element={<LandingPage />} />
+    <Route path="/privacy" element={<LegalPage documentType="privacy" />} />
+    <Route path="/terms" element={<LegalPage documentType="terms" />} />
     <Route path="/auth" element={<AuthPage key="login" />} />
     <Route path="/login" element={<AuthPage key="login" />} />
     <Route path="/signup" element={<AuthPage key="signup" mode="signup" />} />

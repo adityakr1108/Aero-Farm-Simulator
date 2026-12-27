@@ -202,7 +202,11 @@ export default function LandingPage() {
       </main>
       <footer className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 border-t px-5 py-7 text-sm text-muted-foreground sm:px-10">
         <span>AeroFarm Simulator</span>
-        <Link to={user ? "/dashboard" : "/login"} className="font-medium text-primary hover:underline">{user ? "Dashboard" : "Sign in"}</Link>
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 font-medium text-primary">
+          <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
+          <Link to="/terms" className="hover:underline">Terms of Service</Link>
+          <Link to={user ? "/dashboard" : "/login"} className="hover:underline">{user ? "Dashboard" : "Sign in"}</Link>
+        </nav>
       </footer>
     </div>
   );

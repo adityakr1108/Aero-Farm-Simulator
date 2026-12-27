@@ -180,6 +180,10 @@ export default function AuthPage({ mode = "login" }: { mode?: Mode }) {
           </>
         )}
       </div>
+      <nav aria-label="AeroFarm legal links" className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs">
+        <Link to="/privacy" className={linkStyle}>Privacy Policy</Link>
+        <Link to="/terms" className={linkStyle}>Terms of Service</Link>
+      </nav>
     </AuthLayout>
   );
 }
