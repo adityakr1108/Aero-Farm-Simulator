@@ -38,7 +38,7 @@ const features = [
   {
     icon: Activity,
     title: "AI Plant Scanner (Vision)",
-    desc: "Upload photos of sick plants for instant pathology diagnosis and organic treatment prescriptions from Gemini 2.0 Flash.",
+    desc: "Scan plant photos for visible signs of stress and get practical checks for your setup.",
     color: "text-destructive",
     bg: "bg-destructive/10",
   },
@@ -59,7 +59,7 @@ const features = [
   {
     icon: Brain,
     title: "AI Crop Advisor",
-    desc: "Get intelligent environment recommendations and localized insights from localized Gemini integrations.",
+    desc: "Get growing recommendations based on your crop and saved simulations.",
     color: "text-accent",
     bg: "bg-accent/10",
   },
@@ -101,8 +101,8 @@ export default function LandingPage() {
               </Button>
             ) : (
               <>
-                <Button variant="ghost" onClick={() => navigate("/auth")}>Log In</Button>
-                <Button onClick={() => navigate("/auth")}>
+                <Button variant="ghost" onClick={() => navigate("/login")}>Log In</Button>
+                <Button onClick={() => navigate("/signup")}>
                   Get Started <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </>
@@ -152,14 +152,14 @@ export default function LandingPage() {
               AI plant pathology, live weather sync, and 5-year financial ROI projections.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-6">
-              <Button size="lg" className="px-8 text-base shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow" onClick={() => navigate("/auth")}>
+              <Button size="lg" className="px-8 text-base shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow" onClick={() => navigate(user ? "/simulator" : "/signup")}>
                 <FlaskConical className="mr-2 h-5 w-5" />
                 Start Simulating — Free
               </Button>
-              <Button size="lg" variant="outline" className="px-8 text-base bg-background/50 backdrop-blur-md" onClick={() => navigate("/auth")}>
+              <Button asChild size="lg" variant="outline" className="px-8 text-base bg-background/50 backdrop-blur-md"><a href="#features">
                 <BookOpen className="mr-2 h-5 w-5" />
                 Explore Features
-              </Button>
+              </a></Button>
             </div>
           </motion.div>
         </div>
@@ -185,7 +185,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section className="container py-20 lg:py-32">
+      <section id="features" className="container scroll-mt-16 py-20 lg:py-32">
         <motion.div 
           initial="hidden"
           whileInView="show"
@@ -262,7 +262,7 @@ export default function LandingPage() {
           <p className="text-xl text-muted-foreground">
             Join the agricultural pioneers using physics-based forecasting and AI pathology to protect their investments.
           </p>
-          <Button size="lg" className="px-12 py-6 text-lg rounded-full shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40 transition-all hover:-translate-y-1" onClick={() => navigate("/auth")}>
+          <Button size="lg" className="px-12 py-6 text-lg rounded-full shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40 transition-all hover:-translate-y-1" onClick={() => navigate(user ? "/simulator" : "/signup")}>
             Launch Simulator <ChevronRight className="ml-2 h-6 w-6" />
           </Button>
         </motion.div>

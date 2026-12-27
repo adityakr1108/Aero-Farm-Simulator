@@ -38,14 +38,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (!user) return <Navigate to="/auth" replace />;
-  return <>{children}</>;
-}
-
-function AuthRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
-  if (loading) return null;
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (!user) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
 
@@ -53,7 +46,10 @@ const AppRoutes = () => (
   <Routes>
     {/* Public routes */}
     <Route path="/" element={<LandingPage />} />
-    <Route path="/auth" element={<AuthRoute><AuthPage /></AuthRoute>} />
+    <Route path="/auth" element={<AuthPage key="login" />} />
+    <Route path="/login" element={<AuthPage key="login" />} />
+    <Route path="/signup" element={<AuthPage key="signup" mode="signup" />} />
+    <Route path="/forgot-password" element={<AuthPage key="forgot" mode="forgot" />} />
     <Route path="/reset-password" element={<ResetPassword />} />
 
     {/* Protected routes */}
