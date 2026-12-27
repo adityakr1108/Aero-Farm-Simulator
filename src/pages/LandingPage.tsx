@@ -1,7 +1,7 @@
 import {
   ArrowRight, BookOpen, BrainCircuit, Calculator, CalendarDays, FileText,
-  FlaskConical, GitCompareArrows, LayoutDashboard, Leaf, Lightbulb,
-  ScanLine, Sparkles, Sprout,
+  FlaskConical, GitCompareArrows, LayoutDashboard, Leaf,
+  ScanLine, Sparkles, Sprout, Sun,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -40,10 +40,10 @@ const toolGroups = [
   },
 ];
 
-const advantages = [
-  { title: "See growth and cost together", text: "Change a growing condition and see its effect on both estimated harvest and operating costs." },
-  { title: "Keep a record of your decisions", text: "Save each setup with its inputs and results so you can compare trials and revisit the assumptions behind a recommendation." },
-  { title: "Use your research during the grow", text: "Build a care schedule for your chosen crop and use photos to track down visible issues as they appear." },
+const farmWorkflow = [
+  { title: "Plan", icon: Sprout, text: "Set your crop, plant count, and growing conditions to estimate yield and operating costs." },
+  { title: "Compare", icon: GitCompareArrows, text: "Try two lighting schedules. Weigh the change in estimated yield against electricity costs." },
+  { title: "Manage", icon: CalendarDays, text: "Start a crop cycle in My Farm and track care tasks as your plants grow." },
 ];
 
 export default function LandingPage() {
@@ -148,36 +148,56 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="why-aerofarm" aria-labelledby="why-title" className="mx-auto grid max-w-[90rem] gap-8 px-5 py-12 sm:px-10 sm:py-16 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:gap-16 lg:px-[3.25rem]">
-          <div>
-            <h2 id="why-title" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Why AeroFarm?</h2>
-            <dl className="mt-5 divide-y">
-              {advantages.map(({ title, text }) => (
-                <div key={title} className="py-4">
-                  <dt className="font-display text-lg font-semibold">{title}</dt>
-                  <dd className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">{text}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <figure className="overflow-hidden rounded-[1.5rem] bg-[#173b2b] p-5 text-white sm:p-7">
-            <figcaption>
-              <span className="inline-flex items-center gap-2 text-sm font-medium text-[#cce6af]"><Lightbulb className="h-4 w-4" aria-hidden="true" /> Example experiment</span>
-              <p className="mt-3 max-w-sm font-display text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">Would a longer light cycle pay off for lettuce?</p>
-            </figcaption>
-            <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
-              {[12, 16].map(hours => (
-                <div key={hours} className="rounded-xl border border-white/20 bg-white/5 p-3 sm:p-4">
-                  <p className="font-display text-xl font-semibold sm:text-2xl">{hours} hours</p>
-                  <p className="mt-1 text-xs text-white/80">Light per day</p>
-                </div>
-              ))}
+        <section id="why-aerofarm" aria-labelledby="why-title" className="mx-auto max-w-[90rem] scroll-mt-6 px-5 py-12 sm:px-10 sm:py-16 lg:px-[3.25rem]">
+          <div className="rounded-[1.75rem] bg-[#15372a] p-5 text-white sm:p-8 lg:p-10">
+            <div className="flex flex-wrap items-end justify-between gap-5">
+              <div>
+                <h2 id="why-title" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Why AeroFarm?</h2>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#d1e1d6] sm:text-base">Test a growing setup before you invest, then turn your plan into a crop care schedule.</p>
+              </div>
+              <Button asChild className="gap-2 bg-[#dceebc] text-[#173426] hover:bg-[#edf7d9]">
+                <Link to={user ? "/simulator" : "/signup"}>{user ? "Run a simulation" : "Start simulating"}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              </Button>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-white/85">Keep the crop and plant count the same. Compare the extra estimated yield against the extra electricity cost.</p>
-            <Button asChild className="mt-5 gap-2 bg-[#dceebc] text-[#173426] hover:bg-[#edf7d9]">
-              <Link to={user ? "/simulator" : "/signup"}>{user ? "Run a simulation" : "Get started"}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            </Button>
-          </figure>
+            <figure className="mt-7">
+              <figcaption className="mb-3 text-sm font-semibold text-[#dceebc]">Example · Growing lettuce</figcaption>
+              <ol className="grid gap-4 lg:grid-cols-3 lg:gap-7">
+                {farmWorkflow.map(({ title, icon: Icon, text }, index) => (
+                  <li key={title} className="relative grid min-w-0 grid-rows-[auto_1fr_auto] gap-3 rounded-2xl border border-white/15 bg-white/[0.06] p-4 sm:p-5">
+                    <h3 className="flex items-center gap-2.5 font-display text-xl font-semibold">
+                      <Icon className="h-5 w-5 text-[#dceebc]" aria-hidden="true" />{title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-[#d1e1d6]">{text}</p>
+                    <div className="flex min-h-20 flex-col justify-center gap-2 rounded-xl bg-[#0f2b21] p-3 text-sm">
+                      {title === "Plan" && (
+                        <>
+                          <span className="flex items-center gap-2 font-medium"><Leaf className="h-4 w-4 text-[#dceebc]" aria-hidden="true" /> Lettuce</span>
+                          <span className="text-xs text-[#d1e1d6]">Same crop and plant count in both trials</span>
+                        </>
+                      )}
+                      {title === "Compare" && [12, 16].map(hours => (
+                        <div key={hours} className="grid grid-cols-[4.5rem_1fr] items-center gap-2">
+                          <span className="flex items-center gap-1.5 text-xs"><Sun className="h-3.5 w-3.5 text-[#dceebc]" aria-hidden="true" />{hours} h/day</span>
+                          <span aria-hidden="true" className="h-2 rounded-full bg-white/10">
+                            <span className={hours === 12 ? "block h-full w-1/2 rounded-full bg-[#a6d68b]" : "block h-full w-2/3 rounded-full bg-[#dceebc]"} />
+                          </span>
+                        </div>
+                      ))}
+                      {title === "Manage" && (
+                        <>
+                          <span className="flex items-center gap-2 font-medium"><CalendarDays className="h-4 w-4 text-[#dceebc]" aria-hidden="true" /> Lettuce care calendar</span>
+                          <span className="text-xs text-[#d1e1d6]">Check nutrients · Inspect roots</span>
+                        </>
+                      )}
+                    </div>
+                    {index < farmWorkflow.length - 1 && (
+                      <ArrowRight className="absolute -bottom-[1.05rem] left-1/2 z-10 h-4 w-4 -translate-x-1/2 rotate-90 text-[#dceebc] lg:-right-[1.45rem] lg:bottom-auto lg:left-auto lg:top-1/2 lg:translate-x-0 lg:-translate-y-1/2 lg:rotate-0" aria-hidden="true" />
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </figure>
+          </div>
         </section>
       </main>
       <footer className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 border-t px-5 py-7 text-sm text-muted-foreground sm:px-10">
