@@ -31,6 +31,9 @@ async function request<T>(path: string, method = "GET", data?: unknown): Promise
 
 export const api = {
   session: () => request<{ user: Account | null }>("/auth/session"),
+  requestCode: (email: string, intent: "login" | "signup", name: string) =>
+    request<{ ok: true }>("/auth/email-code/request", "POST", { email, intent, name }),
+  verifyCode: (code: string) => request<{ user: Account }>("/auth/email-code/verify", "POST", { code }),
   signIn: (email: string, password: string) => request<{ user: Account }>("/auth/sign-in", "POST", { email, password }),
   signUp: (email: string, password: string, name: string) => request<{ ok: true }>("/auth/sign-up", "POST", { email, password, name }),
   signOut: () => request<{ ok: true }>("/auth/sign-out", "POST"),

@@ -11,7 +11,7 @@ Run `go test ./...` to exercise the HTTP endpoints against a SQLite fixture with
 ## Deploy
 
 1. Apply the migrations with `npx wrangler d1 migrations apply aerofarm-db --remote --config cloudflare/wrangler.toml`. The configuration points to the dedicated AeroFarm database.
-2. Connect this repository to Render and deploy `render.yaml` from the `aerofarm-go-cloudflare` branch. Set `PUBLIC_ORIGIN=https://aerofarm-simulator.pages.dev` and configure the Render values below.
+2. Connect this repository to Render and deploy `render.yaml` from the `aerofarm-go-cloudflare` branch. Set `PUBLIC_ORIGIN=https://aerofarm.adityakr1108.tech` and configure the Render values below.
 3. On the `aerofarm-simulator` Pages project, set `RENDER_API_ORIGIN` to the HTTPS Render origin and add the same `API_PROXY_SECRET` as an encrypted production variable. Run `npm run build`, then from the repository root run `npx wrangler pages deploy dist --project-name aerofarm-simulator --branch aerofarm-go-cloudflare`. Running the command here includes the same-origin API proxy under `functions/api/`.
 4. Enable at least one sign-in method. Verify sign-in, saving and reopening a simulation, the AI advisor, the crop calendar and the plant scanner before switching the portfolio link.
 
@@ -22,9 +22,11 @@ Run `go test ./...` to exercise the HTTP endpoints against a SQLite fixture with
 | `CLOUDFLARE_API_TOKEN` | An API token scoped to that account with D1 Edit and Workers AI access. Store it in Render. |
 | `API_PROXY_SECRET` | A matching randomly generated secret of at least 32 characters in Render and Cloudflare Pages. |
 | `PUBLIC_ORIGIN` | The exact Pages production origin, without a trailing slash. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional Google sign-in credentials. Set the redirect URI to `https://aerofarm-simulator.pages.dev/api/auth/callback/google`. |
-| `RESEND_API_KEY`, `AUTH_EMAIL_FROM` | Optional email/password registration and recovery. Use a verified Resend sender. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional Google sign-in credentials. Set the redirect URI to `https://aerofarm.adityakr1108.tech/api/auth/callback/google`. |
+| `RESEND_API_KEY`, `AUTH_EMAIL_FROM` | Enable email-code sign-in and registration. Use a Resend sending key and a sender on a verified domain. |
 
-The backend enforces per-account and daily quotas for Workers AI. Text generation uses Llama 3.3 70B. Plant scanning uses Llama 3.2 11B Vision and supports JPEG, PNG and WebP. The Cloudflare account owner needs to [review and accept Meta’s model terms](https://developers.cloudflare.com/workers-ai/models/llama-3.2-11b-vision-instruct/) before enabling production plant scanning.
+Email codes expire after 10 minutes and must be entered in the browser that requested them. Run the D1 migrations before deploying the email-code backend.
+
+The backend enforces per-account and daily quotas for Workers AI. Text generation uses Llama 3.3 70B. Plant scanning uses Clef-flash and accepts JPEG, PNG or WebP up to 4 MB.
 
 This is a fresh database. The previous Supabase migrations are kept for reference.

@@ -159,6 +159,9 @@ func (a *app) cleanExpired() {
 		if err := a.cf.query(ctx, nil, "DELETE FROM sessions WHERE expires <= CAST(? AS INTEGER)", decimal(now.Unix())); err != nil {
 			log.Print("Session cleanup failed: ", err)
 		}
+		if err := a.cf.query(ctx, nil, "DELETE FROM email_codes WHERE expires <= CAST(? AS INTEGER)", decimal(now.Unix())); err != nil {
+			log.Print("Email code cleanup failed: ", err)
+		}
 		if err := a.cf.query(ctx, nil, "DELETE FROM quotas WHERE bucket < CAST(? AS INTEGER)", decimal(now.Add(-48*time.Hour).Unix()/900)); err != nil {
 			log.Print("Quota cleanup failed: ", err)
 		}

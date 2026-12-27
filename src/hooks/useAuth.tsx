@@ -9,6 +9,7 @@ type Auth = {
   refetch: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<Result>;
   signUp: (email: string, password: string, name: string) => Promise<Result>;
+  verifyCode: (code: string) => Promise<Result>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<Result>;
   signInWithGoogle: () => Promise<Result>;
@@ -50,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user, loading, error, refetch,
     signIn: (email, password) => asResult(async () => setUser((await api.signIn(email, password)).user)),
     signUp: (email, password, name) => asResult(() => api.signUp(email, password, name)),
+    verifyCode: code => asResult(async () => setUser((await api.verifyCode(code)).user)),
     signOut: async () => {
       await api.signOut();
       setUser(null);

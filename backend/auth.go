@@ -63,6 +63,8 @@ func (a *app) authRoutes(m *http.ServeMux) {
 	m.HandleFunc("POST /api/auth/sign-up", serve(a.signUp))
 	m.HandleFunc("POST /api/auth/sign-in", serve(a.signIn))
 	m.HandleFunc("POST /api/auth/sign-out", serve(a.signOut))
+	m.HandleFunc("POST /api/auth/email-code/request", serve(a.requestCode))
+	m.HandleFunc("POST /api/auth/email-code/verify", serve(a.verifyCode))
 	m.HandleFunc("GET /api/auth/verify", serve(a.verify))
 	m.HandleFunc("POST /api/auth/request-reset", serve(a.requestReset))
 	m.HandleFunc("POST /api/auth/reset", serve(a.reset))
@@ -105,8 +107,8 @@ func validEmail(value string) string {
 	return trimmed
 }
 
-func (a *app) sendEmail(ctx context.Context, to, subject, link string) error {
-	payload := mustJSON(map[string]any{"from": a.emailFrom, "to": []string{to}, "subject": subject, "text": subject + "\n\n" + link})
+func (a *app) sendEmail(ctx context.Context, to, subject, message string) error {
+	payload := mustJSON(map[string]any{"from": a.emailFrom, "to": []string{to}, "subject": subject, "text": subject + "\n\n" + message})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.resend.com/emails", bytes.NewBufferString(payload))
 	if err != nil {
 		return err
@@ -353,6 +355,14 @@ func (a *app) googleCallback(w http.ResponseWriter, r *http.Request) error {
 	if len(rows) == 0 {
 		if err = a.cf.query(ctx, &rows, "SELECT id,email,name,session_version FROM users WHERE google_subject=? AND verified=1", profile.Sub); err != nil {
 			return err
+		}
+		// Google is authoritative for Gmail addresses. Link only verified passwordless accounts.
+		if len(rows) == 0 && strings.HasSuffix(validEmail(profile.Email), "@gmail.com") {
+			if err = a.cf.query(ctx, &rows, `UPDATE OR IGNORE users SET google_subject=?
+				WHERE email=? AND verified=1 AND password IS NULL AND google_subject IS NULL
+				RETURNING id,email,name,session_version`, profile.Sub, validEmail(profile.Email)); err != nil {
+				return err
+			}
 		}
 		if len(rows) == 0 {
 			http.Redirect(w, r, a.origin+"/auth?error="+url.QueryEscape("existing-email"), http.StatusSeeOther)

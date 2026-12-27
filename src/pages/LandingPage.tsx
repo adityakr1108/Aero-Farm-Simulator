@@ -1,282 +1,86 @@
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
+import { ArrowRight, BarChart3, CalendarDays, FlaskConical, Leaf, ScanLine, Sprout } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  Sprout, FlaskConical, Brain, GitCompareArrows,
-  BookOpen, Calculator, ArrowRight, Leaf,
-  CloudRain, Activity, CalendarSync, Shield, ChevronRight
-} from "lucide-react";
-import { motion, Variants } from "framer-motion";
-
-const fadeIn: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { 
-    opacity: 1, 
-    y: 0,
-    transition: { type: "tween", ease: "easeOut", duration: 0.5 }
-  }
-};
-
-const staggerContainer: Variants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 }
-  }
-};
+import { useAuth } from "@/hooks/useAuth";
 
 const features = [
-  {
-    icon: FlaskConical,
-    title: "Thermodynamic Simulator",
-    desc: "Physics-based engine predicting biomass, yield, and stress across diverse aeroponic environments.",
-    color: "text-primary",
-    bg: "bg-primary/10",
-  },
-  {
-    icon: Activity,
-    title: "AI Plant Scanner (Vision)",
-    desc: "Scan plant photos for visible signs of stress and get practical checks for your setup.",
-    color: "text-destructive",
-    bg: "bg-destructive/10",
-  },
-  {
-    icon: Calculator,
-    title: "Business ROI Planner",
-    desc: "Input your capital & real estate to generate 5-year financial projections and exact payback horizons.",
-    color: "text-profit",
-    bg: "bg-profit/10",
-  },
-  {
-    icon: CloudRain,
-    title: "Live Weather Sync",
-    desc: "Sync the engine to global Open-Meteo data to calculate real-world geographical HVAC cooling costs.",
-    color: "text-sky-500",
-    bg: "bg-sky-500/10",
-  },
-  {
-    icon: Brain,
-    title: "AI Crop Advisor",
-    desc: "Get growing recommendations based on your crop and saved simulations.",
-    color: "text-accent",
-    bg: "bg-accent/10",
-  },
-  {
-    icon: CalendarSync,
-    title: "My Farm & Calendar",
-    desc: "Launch a live cycle and export an AI-generated day-by-day care schedule directly to Google Calendar.",
-    color: "text-info",
-    bg: "bg-info/10",
-  },
-];
-
-const stats = [
-  { value: "10+", label: "Crop Models", icon: Leaf },
-  { value: "5 Yrs", label: "ROI Projections", icon: Calculator },
-  { value: "Live", label: "Global Weather", icon: CloudRain },
-  { value: "Vision", label: "AI Pathology", icon: Activity },
+  { icon: FlaskConical, title: "Simulate a crop cycle", text: "Adjust light, nutrients, temperature, and plant count to see how your setup affects the harvest." },
+  { icon: BarChart3, title: "Compare costs and yield", text: "Compare saved runs to see estimated yield, operating costs, and returns before you invest." },
+  { icon: CalendarDays, title: "Plan your growing schedule", text: "Start a crop cycle, track care milestones, and export the schedule to your calendar." },
+  { icon: ScanLine, title: "Check visible plant stress", text: "Scan a plant photo for signs of stress and get practical checks for your setup." },
 ];
 
 export default function LandingPage() {
-  const navigate = useNavigate();
   const { user } = useAuth();
-
   return (
-    <div className="min-h-screen bg-background">
-      {/* Nav */}
-      <nav className="sticky top-0 z-50 border-b bg-card/80 backdrop-blur-sm">
-        <div className="container flex h-16 items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
-              <Sprout className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <span className="font-display text-xl font-bold tracking-tight">AeroFarm</span>
-          </div>
-          <div className="flex items-center gap-3">
+    <div className="min-h-svh bg-background">
+      <header className="border-b bg-card">
+        <nav aria-label="Main navigation" className="mx-auto flex min-h-[4.5rem] max-w-[90rem] items-center justify-between gap-3 px-5 sm:px-10">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 font-display text-xl font-bold tracking-tight">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground"><Sprout className="h-5 w-5" aria-hidden="true" /></span>
+            AeroFarm
+          </Link>
+          <a href="#features" className="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline-block">Features</a>
+          <div className="flex items-center gap-1 sm:gap-3">
             {user ? (
-              <Button onClick={() => navigate("/dashboard")}>
-                Go to Dashboard <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
+              <Button asChild className="gap-2"><Link to="/dashboard">Dashboard <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
             ) : (
               <>
-                <Button variant="ghost" onClick={() => navigate("/login")}>Log In</Button>
-                <Button onClick={() => navigate("/signup")}>
-                  Get Started <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
+                <Button asChild variant="ghost"><Link to="/login">Sign in</Link></Button>
+                <Button asChild><Link to="/signup">Sign up</Link></Button>
               </>
             )}
           </div>
-        </div>
-      </nav>
+        </nav>
+      </header>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 animate-gradient-shift" />
-        {/* Floating emojis */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          {["🌿", "🍓", "🥬", "🌾", "🍅", "🥒", "🌱", "🌸"].map((e, i) => (
-            <span
-              key={i}
-              className="absolute text-3xl opacity-[0.06] animate-float"
-              style={{
-                left: `${8 + (i * 13) % 84}%`,
-                top: `${10 + (i * 19) % 70}%`,
-                animationDelay: `${i * 1.5}s`,
-                animationDuration: `${7 + i * 0.6}s`,
-              }}
-            >
-              {e}
-            </span>
-          ))}
-        </div>
-
-        <div className="container relative py-20 lg:py-32">
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            className="max-w-3xl mx-auto text-center space-y-6"
-          >
-            <Badge variant="outline" className="px-4 py-1.5 text-sm font-medium bg-background/50 backdrop-blur-md border-primary/20">
-              <Sprout className="h-3.5 w-3.5 mr-1.5 text-primary" />
-              Advanced Capstone Simulator
-            </Badge>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-7xl font-bold tracking-tight leading-tight">
-              Predict Crop Growth{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Before You Invest</span>
+      <main>
+        <section aria-labelledby="home-title" className="mx-auto grid max-w-[90rem] items-center gap-8 px-5 py-9 sm:px-10 sm:py-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:py-16">
+          <div className="max-w-2xl lg:pl-3">
+            <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-primary"><Leaf className="h-4 w-4" aria-hidden="true" /> Aeroponic farming simulator</p>
+            <h1 id="home-title" className="font-display text-[clamp(2.75rem,6.2vw,5.75rem)] font-bold leading-[0.99] tracking-[-0.07em]">
+              Plan your farm before you plant.
             </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Plan, simulate, and scale your indoor aeroponic farm with thermodynamic modeling, 
-              AI plant pathology, live weather sync, and 5-year financial ROI projections.
+            <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Forecast crop yield and operating costs. Save your scenarios, compare setups, and turn your plan into a crop calendar.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-6">
-              <Button size="lg" className="px-8 text-base shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow" onClick={() => navigate(user ? "/simulator" : "/signup")}>
-                <FlaskConical className="mr-2 h-5 w-5" />
-                Start Simulating — Free
-              </Button>
-              <Button asChild size="lg" variant="outline" className="px-8 text-base bg-background/50 backdrop-blur-md"><a href="#features">
-                <BookOpen className="mr-2 h-5 w-5" />
-                Explore Features
-              </a></Button>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg" className="gap-3 rounded-xl"><Link to={user ? "/simulator" : "/signup"}>{user ? "New simulation" : "Start simulating"}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
+              <Button asChild size="lg" variant="outline" className="rounded-xl bg-card"><a href="#features">Explore features</a></Button>
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Stats bar */}
-      <section className="border-y bg-card/50">
-        <div className="container py-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map((stat) => (
-              <div key={stat.label} className="flex items-center gap-3 justify-center">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                  <stat.icon className="h-5 w-5 text-primary" />
+          </div>
+          <figure className="relative isolate flex aspect-[1.12] min-h-64 items-end overflow-hidden rounded-[1.6rem] bg-[#173d29] sm:aspect-[1.35] lg:aspect-[1.18]">
+            <img src="/aerofarm-greenhouse.jpg" alt="" fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-[center_40%]" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#082218]/90 via-transparent to-transparent" />
+            <figcaption className="m-4 grid w-full grid-cols-3 divide-x divide-white/20 rounded-2xl border border-white/25 bg-[#112f24]/90 px-2 py-4 text-white sm:m-6 sm:px-3 sm:py-5">
+              {[["10", "Crop models"], ["5 years", "ROI horizon"], ["Daily", "Growth estimates"]].map(([value, label]) => (
+                <div key={label} className="min-w-0 px-2 sm:px-4">
+                  <p className="font-display text-lg font-semibold tracking-tight sm:text-2xl">{value}</p>
+                  <p className="mt-1 text-xs leading-tight text-white/80 sm:text-sm">{label}</p>
                 </div>
-                <div>
-                  <p className="font-display text-2xl font-bold">{stat.value}</p>
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+              ))}
+            </figcaption>
+          </figure>
+        </section>
 
-      {/* Features */}
-      <section id="features" className="container scroll-mt-16 py-20 lg:py-32">
-        <motion.div 
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-100px" }}
-          variants={staggerContainer}
-          className="text-center mb-16"
-        >
-          <motion.h2 variants={fadeIn} className="font-display text-3xl md:text-5xl font-bold mb-4">Everything You Need to Scale</motion.h2>
-          <motion.p variants={fadeIn} className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            A complete industrial-grade toolkit extending far beyond basic simulation.
-          </motion.p>
-        </motion.div>
-        
-        <motion.div 
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-50px" }}
-          variants={staggerContainer}
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {features.map((f) => (
-            <motion.div key={f.title} variants={fadeIn}>
-              <Card className="h-full shadow-card hover:shadow-elevated hover:-translate-y-1.5 transition-all duration-300 group overflow-hidden bg-card/40 backdrop-blur-sm border-border">
-                <div className="h-1 bg-gradient-to-r from-transparent via-primary/40 to-transparent group-hover:via-primary transition-all duration-500" />
-                <CardContent className="p-8 space-y-4">
-                  <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${f.bg} transform group-hover:scale-110 transition-transform duration-300`}>
-                    <f.icon className={`h-7 w-7 ${f.color}`} />
-                  </div>
-                  <h3 className="font-display text-xl font-semibold">{f.title}</h3>
-                  <p className="text-muted-foreground leading-relaxed">{f.desc}</p>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </motion.div>
-      </section>
-
-      {/* How It Works */}
-      <section className="bg-card/50 border-y">
-        <div className="container py-16 lg:py-24">
-          <div className="text-center mb-12">
-            <h2 className="font-display text-3xl font-bold mb-3">How It Works</h2>
-            <p className="text-muted-foreground">Three simple steps to predict your crop's performance</p>
+        <section id="features" aria-labelledby="features-title" className="border-y bg-card">
+          <div className="mx-auto max-w-[90rem] px-5 py-10 sm:px-10 sm:py-14 lg:px-[3.25rem]">
+            <h2 id="features-title" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">From first estimate to harvest</h2>
+            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {features.map(({ icon: Icon, title, text }) => (
+                <article key={title} className="rounded-2xl border bg-background p-5">
+                  <span className="mb-5 grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span>
+                  <h3 className="font-display text-lg font-semibold leading-tight">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
+                </article>
+              ))}
+            </div>
           </div>
-          <div className="grid gap-8 md:grid-cols-3 max-w-4xl mx-auto">
-            {[
-              { step: "1", title: "Choose Your Crop", desc: "Select from 10 crop varieties — lettuce, strawberry, saffron, tomato, and more." },
-              { step: "2", title: "Set Environment", desc: "Configure temperature, light, CO₂, pH, EC, and cost parameters with intuitive sliders." },
-              { step: "3", title: "Get Predictions", desc: "See yield forecasts, profitability analysis, AI recommendations, and growth charts instantly." },
-            ].map((item) => (
-              <div key={item.step} className="text-center space-y-3">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground font-display text-xl font-bold mx-auto">
-                  {item.step}
-                </div>
-                <h3 className="font-display text-lg font-semibold">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="container py-24 lg:py-32 relative">
-        <div className="absolute inset-0 bg-primary/5 rounded-3xl -z-10" />
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="max-w-2xl mx-auto text-center space-y-8"
-        >
-          <h2 className="font-display text-4xl sm:text-5xl font-bold">Ready to Grow Smarter?</h2>
-          <p className="text-xl text-muted-foreground">
-            Join the agricultural pioneers using physics-based forecasting and AI pathology to protect their investments.
-          </p>
-          <Button size="lg" className="px-12 py-6 text-lg rounded-full shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40 transition-all hover:-translate-y-1" onClick={() => navigate(user ? "/simulator" : "/signup")}>
-            Launch Simulator <ChevronRight className="ml-2 h-6 w-6" />
-          </Button>
-        </motion.div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t bg-card/50">
-        <div className="container py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <Sprout className="h-4 w-4 text-primary" />
-            <span className="font-display font-semibold text-foreground">AeroFarm Simulator</span>
-          </div>
-          <p>© {new Date().getFullYear()} AeroFarm. Built for smarter indoor farming.</p>
-        </div>
+        </section>
+      </main>
+      <footer className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 px-5 py-7 text-sm text-muted-foreground sm:px-10">
+        <span>AeroFarm Simulator</span>
+        <Link to={user ? "/dashboard" : "/login"} className="font-medium text-primary hover:underline">{user ? "Dashboard" : "Sign in"}</Link>
       </footer>
     </div>
   );

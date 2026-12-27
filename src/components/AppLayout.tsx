@@ -50,7 +50,7 @@ export default function AppLayout() {
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
         <AppSidebar />
-        <div className="flex-1 flex flex-col min-h-screen">
+        <div className="flex-1 flex flex-col min-h-screen min-w-0">
           <header className="h-14 flex items-center border-b bg-card/80 backdrop-blur-sm sticky top-0 z-50 px-4 gap-3">
             <SidebarTrigger />
             <div className="flex items-center gap-2">

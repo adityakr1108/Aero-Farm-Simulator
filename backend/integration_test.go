@@ -94,6 +94,34 @@ func TestAccountAndFarmLifecycle(t *testing.T) {
 		}
 		return rows[0].Token
 	}
+	otpBrowser := newBrowser()
+	signupCode := map[string]string{"email": "otp@example.test", "name": "Code Grower", "intent": "signup"}
+	request(otpBrowser, "POST", "/api/auth/email-code/request", signupCode, 200, nil)
+	code := map[string]string{"code": mailToken()}
+	request(newBrowser(), "POST", "/api/auth/email-code/verify", code, 401, nil)
+	var created struct{ User user }
+	request(otpBrowser, "POST", "/api/auth/email-code/verify", code, 200, &created)
+	request(otpBrowser, "POST", "/api/auth/email-code/verify", code, 401, nil)
+	otpLogin := newBrowser()
+	request(otpLogin, "POST", "/api/auth/email-code/request",
+		map[string]string{"email": "otp@example.test", "intent": "login"}, 200, nil)
+	var returning struct{ User user }
+	request(otpLogin, "POST", "/api/auth/email-code/verify", map[string]string{"code": mailToken()}, 200, &returning)
+	if created.User.ID == "" || created.User.ID != returning.User.ID {
+		t.Fatal("Email sign-in did not restore the same account.")
+	}
+	limited := newBrowser()
+	request(limited, "POST", "/api/auth/email-code/request",
+		map[string]string{"email": "otp@example.test", "intent": "login"}, 200, nil)
+	validCode := mailToken()
+	wrongCode := "000000"
+	if validCode == wrongCode {
+		wrongCode = "000001"
+	}
+	for range 5 {
+		request(limited, "POST", "/api/auth/email-code/verify", map[string]string{"code": wrongCode}, 401, nil)
+	}
+	request(limited, "POST", "/api/auth/email-code/verify", map[string]string{"code": validCode}, 401, nil)
 	login := func(email string) *http.Client {
 		browser := newBrowser()
 		input := map[string]string{"email": email, "name": "A grower", "password": "test-password"}

@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 
 const db = new DatabaseSync(":memory:");
 db.exec(readFileSync(new URL("../../cloudflare/migrations/0001_initial.sql", import.meta.url), "utf8"));
+db.exec(readFileSync(new URL("../../cloudflare/migrations/0002_email_codes.sql", import.meta.url), "utf8"));
 
 createServer(async (req, res) => {
   const buffers = [];
@@ -12,7 +13,8 @@ createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json");
 
   if (req.url === "/emails") {
-    const token = new URL(body.text.split("\n\n").at(-1)).searchParams.get("token");
+    const parts = body.text.split("\n\n");
+    const token = body.subject === "Your AeroFarm sign-in code" ? parts[2] : new URL(parts.at(-1)).searchParams.get("token");
     db.exec("CREATE TABLE IF NOT EXISTS test_mail (id INTEGER PRIMARY KEY, token TEXT)");
     db.prepare("INSERT INTO test_mail(token) VALUES(?)").run(token);
     res.end("{}");
