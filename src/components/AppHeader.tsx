@@ -1,6 +1,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { Sprout, LogOut, User } from "lucide-react";
+import { LogOut, User } from "lucide-react";
+import { AeroFarmMark } from "@/components/AeroFarmMark";
 
 export default function AppHeader() {
   const { user, signOut } = useAuth();
@@ -9,9 +10,7 @@ export default function AppHeader() {
     <header className="border-b bg-card/80 backdrop-blur-sm sticky top-0 z-50">
       <div className="container flex h-14 items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-            <Sprout className="h-4 w-4 text-primary-foreground" />
-          </div>
+          <AeroFarmMark size={32} />
           <h1 className="font-display text-lg font-bold tracking-tight">AeroFarm Simulator</h1>
         </div>
         {user && (

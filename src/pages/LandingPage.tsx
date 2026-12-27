@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { AeroFarmMark } from "@/components/AeroFarmMark";
 import { useAuth } from "@/hooks/useAuth";
 
 const toolGroups = [
@@ -53,7 +54,7 @@ export default function LandingPage() {
       <header className="border-b bg-card">
         <nav aria-label="Main navigation" className="mx-auto flex min-h-[4.5rem] max-w-[90rem] items-center justify-between gap-3 px-5 sm:px-10">
           <Link to="/" className="flex shrink-0 items-center gap-2.5 font-display text-xl font-bold tracking-tight">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground"><Sprout className="h-5 w-5" aria-hidden="true" /></span>
+            <AeroFarmMark />
             AeroFarm
           </Link>
           <div className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
@@ -201,7 +202,7 @@ export default function LandingPage() {
         </section>
       </main>
       <footer className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 border-t px-5 py-7 text-sm text-muted-foreground sm:px-10">
-        <span>AeroFarm Simulator</span>
+        <span className="flex items-center gap-2"><AeroFarmMark size={28} />AeroFarm Simulator</span>
         <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 font-medium text-primary">
           <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
           <Link to="/terms" className="hover:underline">Terms of Service</Link>

@@ -1,6 +1,7 @@
-import { ArrowLeft, Sprout } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { AeroFarmMark } from "@/components/AeroFarmMark";
 
 const privacy = {
   title: "Privacy Policy",
@@ -92,7 +93,7 @@ export default function LegalPage({ documentType }: { documentType: "privacy" | 
       <header className="border-b bg-card">
         <nav aria-label="Main navigation" className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-10">
           <Link to="/" className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground"><Sprout className="h-5 w-5" aria-hidden="true" /></span>
+            <AeroFarmMark />
             AeroFarm
           </Link>
           <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to home</Link>

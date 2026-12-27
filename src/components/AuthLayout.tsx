@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, Sprout } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
+import { AeroFarmMark } from "@/components/AeroFarmMark";
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
@@ -9,9 +10,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[url('/aerofarm-greenhouse.jpg')] bg-cover bg-center" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#071b12] via-[#0b2819]/25 to-[#091f14]/70" />
         <Link to="/" className="m-10 flex w-fit items-center gap-3 rounded-md font-display text-2xl font-bold tracking-tight text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
-          <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/30 bg-white/15">
-            <Sprout className="h-5 w-5" aria-hidden="true" />
-          </span>
+          <AeroFarmMark size={40} />
           AeroFarm
         </Link>
         <div className="max-w-xl px-10 pb-11 xl:px-14 xl:pb-14">
@@ -25,9 +24,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-col px-6 sm:px-12 lg:px-12 xl:px-16">
         <header className="flex min-h-20 items-center justify-between gap-4 lg:justify-end">
           <Link to="/" className="flex items-center gap-2 rounded-md font-display text-xl font-bold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring lg:hidden">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <Sprout className="h-4 w-4" aria-hidden="true" />
-            </span>
+            <AeroFarmMark size={32} />
             AeroFarm
           </Link>
           <Link to="/" className="inline-flex items-center gap-2 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
