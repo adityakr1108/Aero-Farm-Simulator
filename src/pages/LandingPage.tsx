@@ -10,6 +10,8 @@ import { useAuth } from "@/hooks/useAuth";
 const toolGroups = [
   {
     title: "Plan a setup",
+    icon: Sprout,
+    description: "Choose what to grow and model the setup.",
     tools: [
       { icon: FlaskConical, title: "Simulator", to: "/simulator", text: "Adjust light, temperature, nutrients, and plant count to estimate growth, yield, and costs." },
       { icon: BookOpen, title: "Crop Encyclopedia", to: "/crops", text: "Look up growing conditions and crop profiles before choosing what to plant." },
@@ -18,6 +20,8 @@ const toolGroups = [
   },
   {
     title: "Manage a crop",
+    icon: CalendarDays,
+    description: "Keep track of care and spot issues early.",
     tools: [
       { icon: CalendarDays, title: "My Farm", to: "/my-farm", text: "Start a crop cycle, tick off care milestones, and export the schedule to your calendar." },
       { icon: Sparkles, title: "AI Insights", to: "/ai-insights", text: "Get crop recommendations that can draw on your saved simulations." },
@@ -26,8 +30,9 @@ const toolGroups = [
   },
   {
     title: "Review results",
+    icon: GitCompareArrows,
+    description: "Compare trials and decide what to change.",
     tools: [
-      { icon: LayoutDashboard, title: "Dashboard", to: "/dashboard", text: "See recent runs, estimated returns, and the next task in your active crop cycle." },
       { icon: GitCompareArrows, title: "Compare", to: "/compare", text: "Put two saved runs side by side and compare yield, costs, and estimated profit." },
       { icon: BrainCircuit, title: "ML Analytics", to: "/ml-analytics", text: "Group saved runs by growing conditions and outcomes to spot patterns across experiments." },
       { icon: FileText, title: "Reports", to: "/reports", text: "Revisit saved results and export detailed simulation data as CSV." },
@@ -97,17 +102,23 @@ export default function LandingPage() {
           </figure>
         </section>
 
-        <section id="features" aria-labelledby="features-title" className="border-y bg-card">
+        <section id="features" aria-labelledby="features-title" className="scroll-mt-6 border-y bg-card">
           <div className="mx-auto max-w-[90rem] px-5 py-10 sm:px-10 sm:py-14 lg:px-[3.25rem]">
             <h2 id="features-title" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">What’s in your workspace</h2>
-            <div className="mt-7 grid items-start gap-4 lg:grid-cols-3">
-              {toolGroups.map(group => (
-                <article key={group.title} className="min-w-0 overflow-hidden rounded-2xl border bg-background">
-                  <h3 className="border-b px-5 py-4 font-display text-xl font-semibold tracking-tight">{group.title}</h3>
-                  <ul className="divide-y">
-                    {group.tools.map(({ icon: Icon, title, to, text }) => (
-                      <li key={to} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-3 px-5 py-4">
-                        <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary"><Icon className="h-4 w-4" aria-hidden="true" /></span>
+            <div className="mt-7 grid gap-4 lg:grid-cols-3 lg:gap-5">
+              {toolGroups.map(({ title: groupTitle, icon: GroupIcon, description, tools }) => (
+                <article key={groupTitle} className="grid min-w-0 grid-rows-[auto_1fr] overflow-hidden rounded-2xl border bg-card">
+                  <header className="flex items-start gap-3 border-b bg-primary/[0.07] p-5 sm:px-6 lg:min-h-28">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><GroupIcon className="h-5 w-5" aria-hidden="true" /></span>
+                    <div>
+                      <h3 className="font-display text-xl font-semibold tracking-tight">{groupTitle}</h3>
+                      <p className="mt-1 text-sm leading-snug text-muted-foreground">{description}</p>
+                    </div>
+                  </header>
+                  <ul className="grid divide-y lg:auto-rows-fr">
+                    {tools.map(({ icon: Icon, title, to, text }) => (
+                      <li key={to} className="flex items-start gap-3 px-5 py-4 sm:px-6">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border bg-background text-primary"><Icon className="h-4 w-4" aria-hidden="true" /></span>
                         <div>
                           <h4 className="text-sm font-semibold">{user ? (
                             <Link to={to} className="inline-flex items-center gap-1.5 hover:text-primary hover:underline">{title}<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
@@ -119,6 +130,20 @@ export default function LandingPage() {
                   </ul>
                 </article>
               ))}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-2xl border bg-background p-5 sm:mt-5 sm:px-6">
+              <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><LayoutDashboard className="h-5 w-5" aria-hidden="true" /></span>
+                <div>
+                  <h3 className="font-display text-lg font-semibold tracking-tight">Dashboard</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">See your recent simulations, estimated returns, and next crop care task at a glance.</p>
+                </div>
+              </div>
+              {user && (
+                <Button asChild variant="outline" className="gap-2 bg-card">
+                  <Link to="/dashboard">Open dashboard <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                </Button>
+              )}
             </div>
           </div>
         </section>
