@@ -1,13 +1,44 @@
-import { ArrowRight, BarChart3, CalendarDays, FlaskConical, Leaf, ScanLine, Sprout } from "lucide-react";
+import {
+  ArrowRight, BookOpen, BrainCircuit, Calculator, CalendarDays, FileText,
+  FlaskConical, GitCompareArrows, LayoutDashboard, Leaf, Lightbulb,
+  ScanLine, Sparkles, Sprout,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 
-const features = [
-  { icon: FlaskConical, title: "Simulate a crop cycle", text: "Adjust light, nutrients, temperature, and plant count to see how your setup affects the harvest." },
-  { icon: BarChart3, title: "Compare costs and yield", text: "Compare saved runs to see estimated yield, operating costs, and returns before you invest." },
-  { icon: CalendarDays, title: "Plan your growing schedule", text: "Start a crop cycle, track care milestones, and export the schedule to your calendar." },
-  { icon: ScanLine, title: "Check visible plant stress", text: "Scan a plant photo for signs of stress and get practical checks for your setup." },
+const toolGroups = [
+  {
+    title: "Plan a setup",
+    tools: [
+      { icon: FlaskConical, title: "Simulator", to: "/simulator", text: "Adjust light, temperature, nutrients, and plant count to estimate growth, yield, and costs." },
+      { icon: BookOpen, title: "Crop Encyclopedia", to: "/crops", text: "Look up growing conditions and crop profiles before choosing what to plant." },
+      { icon: Calculator, title: "Business Planner", to: "/business-planner", text: "Estimate farm size, operating costs, and payback using your budget and available space." },
+    ],
+  },
+  {
+    title: "Manage a crop",
+    tools: [
+      { icon: CalendarDays, title: "My Farm", to: "/my-farm", text: "Start a crop cycle, tick off care milestones, and export the schedule to your calendar." },
+      { icon: Sparkles, title: "AI Insights", to: "/ai-insights", text: "Get crop recommendations that can draw on your saved simulations." },
+      { icon: ScanLine, title: "Plant Scanner", to: "/plant-health", text: "Scan a photo for visible signs of plant stress and see what to check next." },
+    ],
+  },
+  {
+    title: "Review results",
+    tools: [
+      { icon: LayoutDashboard, title: "Dashboard", to: "/dashboard", text: "See recent runs, estimated returns, and the next task in your active crop cycle." },
+      { icon: GitCompareArrows, title: "Compare", to: "/compare", text: "Put two saved runs side by side and compare yield, costs, and estimated profit." },
+      { icon: BrainCircuit, title: "ML Analytics", to: "/ml-analytics", text: "Group saved runs by growing conditions and outcomes to spot patterns across experiments." },
+      { icon: FileText, title: "Reports", to: "/reports", text: "Revisit saved results and export detailed simulation data as CSV." },
+    ],
+  },
+];
+
+const advantages = [
+  { title: "See growth and cost together", text: "Change a growing condition and see its effect on both estimated harvest and operating costs." },
+  { title: "Keep a record of your decisions", text: "Save each setup with its inputs and results so you can compare trials and revisit the assumptions behind a recommendation." },
+  { title: "Use your research during the grow", text: "Build a care schedule for your chosen crop and use photos to track down visible issues as they appear." },
 ];
 
 export default function LandingPage() {
@@ -20,7 +51,10 @@ export default function LandingPage() {
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground"><Sprout className="h-5 w-5" aria-hidden="true" /></span>
             AeroFarm
           </Link>
-          <a href="#features" className="hidden text-sm font-medium text-muted-foreground hover:text-foreground md:inline-block">Features</a>
+          <div className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
+            <a href="#features" className="hover:text-foreground">Tools</a>
+            <a href="#why-aerofarm" className="hover:text-foreground">Why AeroFarm</a>
+          </div>
           <div className="flex items-center gap-1 sm:gap-3">
             {user ? (
               <Button asChild className="gap-2"><Link to="/dashboard">Dashboard <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
@@ -65,20 +99,63 @@ export default function LandingPage() {
 
         <section id="features" aria-labelledby="features-title" className="border-y bg-card">
           <div className="mx-auto max-w-[90rem] px-5 py-10 sm:px-10 sm:py-14 lg:px-[3.25rem]">
-            <h2 id="features-title" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">From first estimate to harvest</h2>
-            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {features.map(({ icon: Icon, title, text }) => (
-                <article key={title} className="rounded-2xl border bg-background p-5">
-                  <span className="mb-5 grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span>
-                  <h3 className="font-display text-lg font-semibold leading-tight">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
+            <h2 id="features-title" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">What’s in your workspace</h2>
+            <div className="mt-7 grid items-start gap-4 lg:grid-cols-3">
+              {toolGroups.map(group => (
+                <article key={group.title} className="min-w-0 overflow-hidden rounded-2xl border bg-background">
+                  <h3 className="border-b px-5 py-4 font-display text-xl font-semibold tracking-tight">{group.title}</h3>
+                  <ul className="divide-y">
+                    {group.tools.map(({ icon: Icon, title, to, text }) => (
+                      <li key={to} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-3 px-5 py-4">
+                        <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary"><Icon className="h-4 w-4" aria-hidden="true" /></span>
+                        <div>
+                          <h4 className="text-sm font-semibold">{user ? (
+                            <Link to={to} className="inline-flex items-center gap-1.5 hover:text-primary hover:underline">{title}<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+                          ) : title}</h4>
+                          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 </article>
               ))}
             </div>
           </div>
         </section>
+
+        <section id="why-aerofarm" aria-labelledby="why-title" className="mx-auto grid max-w-[90rem] gap-8 px-5 py-12 sm:px-10 sm:py-16 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:gap-16 lg:px-[3.25rem]">
+          <div>
+            <h2 id="why-title" className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Why AeroFarm?</h2>
+            <dl className="mt-5 divide-y">
+              {advantages.map(({ title, text }) => (
+                <div key={title} className="py-4">
+                  <dt className="font-display text-lg font-semibold">{title}</dt>
+                  <dd className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <figure className="overflow-hidden rounded-[1.5rem] bg-[#173b2b] p-5 text-white sm:p-7">
+            <figcaption>
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-[#cce6af]"><Lightbulb className="h-4 w-4" aria-hidden="true" /> Example experiment</span>
+              <p className="mt-3 max-w-sm font-display text-2xl font-semibold leading-snug tracking-tight sm:text-3xl">Would a longer light cycle pay off for lettuce?</p>
+            </figcaption>
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
+              {[12, 16].map(hours => (
+                <div key={hours} className="rounded-xl border border-white/20 bg-white/5 p-3 sm:p-4">
+                  <p className="font-display text-xl font-semibold sm:text-2xl">{hours} hours</p>
+                  <p className="mt-1 text-xs text-white/80">Light per day</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-white/85">Keep the crop and plant count the same. Compare the extra estimated yield against the extra electricity cost.</p>
+            <Button asChild className="mt-5 gap-2 bg-[#dceebc] text-[#173426] hover:bg-[#edf7d9]">
+              <Link to={user ? "/simulator" : "/signup"}>{user ? "Run a simulation" : "Get started"}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+            </Button>
+          </figure>
+        </section>
       </main>
-      <footer className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 px-5 py-7 text-sm text-muted-foreground sm:px-10">
+      <footer className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 border-t px-5 py-7 text-sm text-muted-foreground sm:px-10">
         <span>AeroFarm Simulator</span>
         <Link to={user ? "/dashboard" : "/login"} className="font-medium text-primary hover:underline">{user ? "Dashboard" : "Sign in"}</Link>
       </footer>
